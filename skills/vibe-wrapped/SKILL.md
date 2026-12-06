@@ -67,7 +67,7 @@ python3 scripts/pick_insights.py "<work>/facts.json" --mode vibe|kalaai [--spice
 
 This chooses this user's most interesting slides for their profession, their purpose cards (marked "AI's read" on the slide), their persona and, in Kalaai Mode, their roast lines.
 
-## 5. Optional: polish the words
+## 5. Polish the words and the caption
 
 You may rewrite the text fields of `story-<mode>.json` (`headline`, `headline2`, `line`, `line2`, `sub`, `quote`, `gentle`, `spicy`, `short`, `caption`) so they read fresh and personal. Rules:
 
@@ -76,6 +76,8 @@ You may rewrite the text fields of `story-<mode>.json` (`headline`, `headline2`,
 - Kalaai Mode roasts only the user's own Claude habits: no jokes about bodies, health, family, religion, caste, gender, colleagues, clients or employers, and no insults. Playful, never cruel. Gentle means friendly teasing.
 - Don't change `type`, `data`, `tiles` numbers, `allowed_numbers` or anything under `persona` except its `line`.
 - Never put a session title, a person's, client's or company's name on a slide or in the caption.
+
+**The caption** (`caption` in the story) is what goes on the LinkedIn post. The default has a hook, three or four "→" lines with measured numbers, a question that invites comments, and hashtags. Show it to the user and ask if they'd like it as is or in another tone: **proud**, **funny**, **short** (two lines), or in their own words. Rewrite it to match, keeping the hook / points / question / hashtags shape, the line "Made locally with Vibe Wrapped for Claude Code." and the same rules as the slides (only measured numbers, no names or titles).
 
 Then always run the checker, and fix anything it lists before going on:
 
@@ -89,16 +91,29 @@ python3 scripts/check_copy.py "<work>/story-<mode>.json" --signals "<work>/signa
 python3 scripts/render.py "<work>/story-<mode>.json" --out-dir "<work>/<Mode name>" --open
 ```
 
-It prints JSON with the folder, the PNG list, the PDF and `caption.txt`, and opens the preview page. If no browser was found, say so and point them to `index.html` in that folder.
+It prints JSON with the folder, the PNG list, the PDF, the images zip and `caption.txt`, and opens the **share page** (`index.html`): the slides as a swipeable carousel like a LinkedIn post, the caption, and buttons to post on LinkedIn, download the PDF or all images, and copy the caption. If no browser was found, say so: only `index.html` was made, without images or PDF.
 
-## 7. Hand over
+## 7. Share
 
-Tell the user, briefly:
+Tell the user their persona (from `story.persona.title`, or `roast_title` in Kalaai Mode) and two or three standout numbers. Then ask how they want to share (use the question tool if you have one):
 
-- Their persona (from `story.persona.title`, or `roast_title` in Kalaai Mode) and two or three standout numbers.
-- Where the files are: the PDF carousel, the slide images, and the caption (show the caption text so they can copy it).
-- **To post on LinkedIn** (they post it themselves): Start a post → the **+** or **More** button → **Add a document** → upload the PDF → give it a title such as "My 2026 Vibe Wrapped" → paste the caption → Post. A single image works too: use `slide-01.png` or the summary slide.
-- Offer the other mode ("Want the Kalaai Mode version too?"). Running it again later picks up new activity.
+1. **Post on LinkedIn as a swipeable carousel** (recommended): LinkedIn shows a document post as a carousel people swipe through in the feed. Every page is one of the slide images.
+2. **Post on LinkedIn as images**: LinkedIn shows several images as a grid that opens into a swipe viewer.
+3. **Save to share later**: keep the PDF, the images (also as one zip) and the share page.
+
+For 1 or 2, run:
+
+```bash
+python3 scripts/share.py "<work>/<Mode name>" --linkedin carousel|images
+```
+
+It copies the caption to the clipboard, opens LinkedIn's post box in the user's own browser (they log in there if needed) and shows the PDF or the images folder. Relay its three steps: paste the caption, attach the PDF (+ → Add a document, give it a title such as "My <year> Vibe Wrapped") or all the slide images, check the preview, press **Post**. If they're not logged in to LinkedIn or would rather not post now, offer option 3.
+
+For 3, run `python3 scripts/share.py "<work>/<Mode name>" --later` and tell them where each file is. The share page (`index.html`) works on its own and has the same buttons, so they can post or download from it any time.
+
+**You never press Post, never fill in LinkedIn for them, and never upload anything.** The user does the posting.
+
+Then offer the other mode ("Want the Kalaai Mode version too?"). Running it again later picks up new activity.
 
 ## 8. Clean up
 

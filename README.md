@@ -28,14 +28,20 @@ Try one of these:
 2. "Roast my Claude Code year in Kalaai Mode"
 3. "Show me a Vibe Wrapped demo with sample data" (uses made-up logs; nothing of yours is read)
 
-Or type `/vibe-wrapped`. Claude asks three questions (mode; whether to allow deeper personal insights from session titles and prompting style; whether to hide project names), shows what it thinks you used Claude for, and asks before putting anything personal on a slide. You get, in `~/Vibe Wrapped/<year>/<Mode>/`:
+Or type `/vibe-wrapped`. Claude asks three questions (mode; whether to allow deeper personal insights from session titles and prompting style; whether to hide project names), shows what it thinks you used Claude for, and asks before putting anything personal on a slide. It writes a LinkedIn caption with you (proud, funny, short or your own words), then asks how you want to share:
 
-- `vibe-wrapped-<mode>-mode.pdf`: the carousel, ready to post on LinkedIn as a document
-- `slide-01.png` …: each slide at 1080×1350
-- `caption.txt`: a suggested caption
-- `index.html`: a preview of the whole deck
+1. **Post on LinkedIn as a swipeable carousel**: your caption is copied, LinkedIn's post box opens in your browser and the PDF is shown. Paste, attach the PDF (+ → Add a document), press Post. LinkedIn shows it as a carousel people swipe through.
+2. **Post on LinkedIn as images**: the same, with the slide images.
+3. **Save to share later.**
 
-You post it yourself: on LinkedIn, start a post → **+** / **More** → **Add a document** → upload the PDF. Vibe Wrapped never posts or uploads anything.
+Everything is in `~/Vibe Wrapped/<year>/<Mode>/`:
+
+- `index.html`: the **share page**, with your slides as a swipeable carousel, the caption, and buttons to post on LinkedIn, download the PDF or all images, and copy the caption
+- `vibe-wrapped-<mode>-mode.pdf`: the carousel, for a LinkedIn document post
+- `slide-01.png` …: each slide at 1080×1350, and all of them in `vibe-wrapped-<mode>-mode-images.zip`
+- `caption.txt`: the caption
+
+You always press Post yourself. Vibe Wrapped never posts, fills in LinkedIn for you, or uploads anything.
 
 ## What it reads, and what it does
 
@@ -43,7 +49,7 @@ You post it yourself: on LinkedIn, start a post → **+** / **More** → **Add a
 - **Shares with Claude, in your own session:** a per-chat summary (dates, hours, file types, program names, and titles if you opted in) so Claude can work out what each chat was for. This goes through your Claude Code session like anything else Claude reads. Vibe Wrapped has no server of its own and sends nothing anywhere else.
 - **Writes** working files to `~/Vibe Wrapped/<year>/` and **deletes them at the end**, keeping only your slides.
 - **Runs** the Chrome, Edge or Chromium already on your computer in the background (headless) to turn the slides into PNG images and a PDF. No browser? You still get `index.html`.
-- **Works offline:** the slide fonts (Unbounded and Inter, SIL Open Font License) are bundled in `templates/fonts/`, so drawing the slides makes no network calls.
+- **Works offline:** the slide fonts (Unbounded and Inter, SIL Open Font License) are bundled in `templates/fonts/`, so drawing the slides makes no network calls. The only web page it ever opens is LinkedIn's post box, in your own browser, and only when you choose to post.
 - **Does not change** your Claude Code settings. Claude Code keeps logs for 30 days by default, so a first run may cover only the last month. To keep a full year for next time, add `"cleanupPeriodDays": 400` to `~/.claude/settings.json` yourself.
 
 ## Needs
@@ -56,8 +62,9 @@ Python 3.9+ (standard library only) and, for images and the PDF, Chrome, Edge or
 2. Claude reads the signals and writes `understanding.json`: purposes, profession, persona (see `references/understanding.md`). You confirm it.
 3. `pick_insights.py`: picks your slides, persona and roasts. Every number is calculated here, never by Claude.
 4. `check_copy.py`: blocks invented numbers, session titles, names, emails, links and sensitive topics.
-5. `render.py`: slides → PNG + PDF.
-6. `cleanup.py`: deletes the working files.
+5. `render.py`: slides → PNG + PDF + images zip + the share page.
+6. `share.py`: opens LinkedIn's post box with your caption copied, or lists the files to share later.
+7. `cleanup.py`: deletes the working files.
 
 `demo_logs.py` writes a made-up year of logs for trying it out. Run the tests with `python3 -m unittest discover -s tests`.
 

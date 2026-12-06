@@ -22,6 +22,25 @@ body.single .gallery{padding:0;display:block}
 body.single .frame{width:1080px;height:1350px;border-radius:0}
 body.single .frame .slide{transform:none}
 @page{size:1080px 1350px;margin:0}
+/* share page: a swipeable carousel like a LinkedIn document post, plus share buttons */
+.share{max-width:980px;margin:26px auto 0;padding:0 20px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.btn{font:700 16px Inter,sans-serif;border:0;border-radius:999px;padding:14px 22px;cursor:pointer;text-decoration:none;color:#111;background:#fff}
+.btn.li{background:#0A66C2;color:#fff}
+.btn.ghost{background:#26262b;color:#fff}
+.tip{max-width:760px;margin:14px auto 0;padding:0 20px;font:500 15px Inter,sans-serif;color:#C6F432;text-align:center;min-height:20px}
+.cap{max-width:760px;margin:18px auto 0;padding:0 20px}
+.cap pre{white-space:pre-wrap;font:500 15px/1.5 Inter,sans-serif;color:#ddd;background:#1c1c21;border-radius:14px;padding:18px 20px}
+.carousel{position:relative;width:540px;max-width:100%;margin:26px auto 0}
+.carousel .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;border-radius:16px;scrollbar-width:none}
+.carousel .track::-webkit-scrollbar{display:none}
+.carousel .frame{flex:0 0 auto;width:calc(1080px*.5);height:calc(1350px*.5);scroll-snap-align:center;border-radius:0}
+.carousel .frame .slide{transform:scale(.5)}
+.carousel .nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font:700 22px Inter;cursor:pointer}
+.carousel .prev{left:-58px}.carousel .next{right:-58px}
+.count{text-align:center;font:600 15px Inter,sans-serif;color:#aaa;margin-top:12px}
+.allhead{text-align:center;font:700 18px Inter,sans-serif;color:#aaa;margin-top:44px}
+body.single .share,body.single .tip,body.single .cap,body.single .carousel,body.single .count,body.single .allhead,
+body.print .share,body.print .tip,body.print .cap,body.print .carousel,body.print .count,body.print .allhead{display:none}
 body.print header.top{display:none}
 body.print .gallery{padding:0;display:block}
 body.print .frame{width:1080px;height:1350px;border-radius:0;page-break-after:always;break-after:page}
@@ -52,7 +71,14 @@ body.print .frame .slide{transform:none}
 </style>
 </head>
 <body>
-<header class="top"><div class="wm"><span>VIBE</span> WRAPPED</div><div class="sub" id="hsub"></div><div class="note">Preview. Your downloaded images and PDF are in the same folder as this page.</div></header>
+<header class="top"><div class="wm"><span>VIBE</span> WRAPPED</div><div class="sub" id="hsub"></div></header>
+<div class="share" id="share"></div>
+<div class="tip" id="tip"></div>
+<div class="carousel" id="car"><div class="track" id="track"></div>
+  <button class="nav prev" id="prev" aria-label="Previous slide">‹</button><button class="nav next" id="next" aria-label="Next slide">›</button></div>
+<div class="count" id="count"></div>
+<div class="cap" id="cap"></div>
+<div class="allhead" id="allhead">All slides</div>
 <div class="gallery" id="g"></div>
 <script>
 const STORY = /*STORY_JSON*/null;
@@ -326,7 +352,49 @@ const q = new URLSearchParams(location.search), g = document.getElementById("g")
 document.getElementById("hsub").textContent = `${S.mode==="vibe"?"Vibe Mode":"Kalaai Mode"} · ${S.covers} · ${TOTAL} slides`;
 const draw = (s,i)=> (R[s.type] ? R[s.type](s,i) : `<div class="slide" style="background:#333"><div class="h">Unknown slide: ${esc(s.type)}</div></div>`);
 if (q.has("s")) { document.body.classList.add("single"); const i=+q.get("s"); g.innerHTML=`<div class="frame">${draw(S.slides[i],i)}</div>`; }
-else { if (q.has("print")) document.body.classList.add("print"); g.innerHTML = S.slides.map((s,i)=>`<div class="frame">${draw(s,i)}</div>`).join(""); }
+else {
+  if (q.has("print")) document.body.classList.add("print");
+  g.innerHTML = S.slides.map((s,i)=>`<div class="frame">${draw(s,i)}</div>`).join("");
+  if (!q.has("print")) mountShare();
+}
+
+/* ---------- share page ---------- */
+function mountShare(){
+  const F = S.files || {}, cap = S.caption || "";
+  const track = document.getElementById("track"), count = document.getElementById("count");
+  track.innerHTML = S.slides.map((s,i)=>`<div class="frame">${draw(s,i)}</div>`).join("");
+  const at = ()=> Math.round(track.scrollLeft / track.clientWidth);
+  const show = (i=at())=> count.textContent = `${i+1} / ${TOTAL}  ·  swipe or use the arrows, like on LinkedIn`;
+  track.addEventListener("scroll", ()=> requestAnimationFrame(()=>show())); show();
+  const go = d => {
+    const i = Math.max(0, Math.min(TOTAL-1, at()+d)), left = i*track.clientWidth;
+    show(i); track.scrollTo({left, behavior:"smooth"});
+    setTimeout(()=>{ if (Math.abs(track.scrollLeft-left) > 2) track.scrollLeft = left; }, 450);
+  };
+  document.getElementById("prev").onclick = ()=>go(-1); document.getElementById("next").onclick = ()=>go(1);
+  document.addEventListener("keydown", e=>{ if(e.key==="ArrowRight") go(1); if(e.key==="ArrowLeft") go(-1); });
+
+  document.getElementById("cap").innerHTML = cap ? `<pre id="captext">${esc(cap)}</pre>` : "";
+  const tip = t => document.getElementById("tip").textContent = t;
+  const copy = async ()=>{
+    try { await navigator.clipboard.writeText(cap); return true; }
+    catch(e){ const r=document.createRange(); const el=document.getElementById("captext"); if(!el) return false;
+      r.selectNodeContents(el); const s=getSelection(); s.removeAllRanges(); s.addRange(r); return document.execCommand("copy"); }
+  };
+  const b = [];
+  b.push(`<button class="btn li" id="bpost">Post on LinkedIn</button>`);
+  if (F.pdf) b.push(`<a class="btn" href="${encodeURI(F.pdf)}" download>Download PDF carousel</a>`);
+  if (F.zip) b.push(`<a class="btn" href="${encodeURI(F.zip)}" download>Download all images</a>`);
+  b.push(`<button class="btn ghost" id="bcopy">Copy caption</button>`);
+  document.getElementById("share").innerHTML = b.join("");
+  document.getElementById("bcopy").onclick = async ()=> tip(await copy() ? "Caption copied." : "Select the caption below and copy it.");
+  document.getElementById("bpost").onclick = async ()=>{
+    const ok = await copy();
+    window.open("https://www.linkedin.com/feed/?shareActive=true", "_blank", "noopener");
+    tip((ok ? "Caption copied. " : "") + "In LinkedIn: paste the caption, then + → Add a document → choose "
+        + (F.pdf || "the PDF") + " for the swipe carousel (or add the images), and press Post.");
+  };
+}
 </script>
 </body>
 </html>

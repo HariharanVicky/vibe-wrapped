@@ -291,9 +291,13 @@ class ReviewReadinessTests(unittest.TestCase):
         self.assertLessEqual(len(U["roles"]), 5)
 
     def test_no_network_calls(self):
+        import re
         tpl = open(os.path.join(ROOT, "skills", "vibe-wrapped", "templates", "slides.html")).read()
         self.assertNotIn("http://", tpl)
-        self.assertNotIn("https://", tpl)
+        # the only web address is LinkedIn's post box, opened by the user's click, with nothing in the address
+        self.assertEqual(set(re.findall(r"https://[^\"'`\s)]+", tpl)), {"https://www.linkedin.com/feed/?shareActive=true"})
+        share = open(os.path.join(SCRIPTS, "share.py")).read()
+        self.assertEqual(set(re.findall(r"https://[^\"'`\s)]+", share)), {"https://www.linkedin.com/feed/?shareActive=true"})
         for f in os.listdir(SCRIPTS):
             if f.endswith(".py"):
                 code = open(os.path.join(SCRIPTS, f)).read()
@@ -301,6 +305,33 @@ class ReviewReadinessTests(unittest.TestCase):
                     self.assertNotIn(f"import {mod}", code, f)
         css = __import__("render").font_css()
         self.assertEqual(css.count("@font-face"), 2)
+
+    def test_share_page_and_later(self):
+        work = tempfile.mkdtemp(prefix="vw-share-")
+        try:
+            logs = FakeLogs()
+            u = claude_code.read(logs.root, dt.date(2026, 1, 1), dt.date(2026, 12, 31))
+            logs.cleanup()
+            f = collect_facts.build_facts(u, dt.date(2026, 1, 1), dt.date(2026, 12, 31))
+            story = pick_insights.build_story(f, "vibe")
+            self.assertIn("Swipe through", story["caption"])
+            self.assertEqual(check_copy.check(story), [])
+            sp = os.path.join(work, "story.json")
+            json.dump(story, open(sp, "w"))
+            out = os.path.join(work, "Vibe Mode")
+            subprocess.check_call([sys.executable, os.path.join(SCRIPTS, "render.py"), sp, "--out-dir", out,
+                                   "--no-images"], stdout=subprocess.DEVNULL)
+            html = open(os.path.join(out, "index.html")).read()
+            self.assertIn('"files": {}', html)  # no PDF or zip made, so no download buttons
+            r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "share.py"), out, "--later"],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0)
+            self.assertIn("Share page", r.stdout)
+            r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "share.py"), out, "--linkedin", "carousel"],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1)  # no PDF: says so instead of opening LinkedIn
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
 
     def test_skill_never_edits_settings(self):
         skill = open(os.path.join(ROOT, "skills", "vibe-wrapped", "SKILL.md")).read()

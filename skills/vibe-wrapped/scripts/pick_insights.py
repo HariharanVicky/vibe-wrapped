@@ -610,22 +610,35 @@ def soft_lower(t):
 
 
 def make_caption(f, per, mode, slides, U=None):
-    if mode == "vibe" and U:
-        mix = ", ".join(f"{soft_lower(p['label'])} {p['share']}%" for p in U["purposes"][:3] if p["id"] != "other")
-        return (f"My {f['period'].get('year') or ''} Vibe Wrapped is here 🛠\n"
-                f"Turns out I'm {per['title'].replace('The ', 'the ', 1)}.\n"
-                f"What I used AI for: {mix}.\n"
-                f"This year I hired Claude as {len(U['roles'])} people: "
-                f"{', '.join(soft_lower(r) for r, _ in U['roles'])}.\n"
-                f"Made locally with Vibe Wrapped for Claude Code.\n#VibeWrapped #ClaudeCode #AI")
+    """A LinkedIn caption: hook, a few measured points, a question for comments, hashtags.
+    Claude may rewrite it in the user's tone (SKILL.md step 5); check_copy still checks every number."""
+    year = f["period"].get("year") or ""
+    me = per["title"].replace("The ", "the ", 1)
+    tags = "#VibeWrapped #ClaudeCode #AI #BuildInPublic"
     if mode == "vibe":
-        return (f"My {f['period'].get('year') or ''} Vibe Wrapped is here 🛠\n"
-                f"Turns out I'm {per['title'].replace('The ', 'the ', 1)}.\n"
-                f"{n(f['output']['lines_added'])} lines built with Claude, power hour {hour_label(f['rhythm']['peak_hour'])}, "
-                f"{f['depth']['thinking_hours']} hours of Claude thinking.\n"
-                f"Made locally with Vibe Wrapped for Claude Code.\n#VibeWrapped #ClaudeCode #AI")
-    return (f"Vibe Wrapped, Kalaai Mode 🔥 Claude roasted my whole year.\n"
-            f"Verdict: {per['roast_title']}.\n#VibeWrapped #KalaaiMode #ClaudeCode")
+        points = []
+        if U:
+            mix = ", ".join(f"{p['share']}% {soft_lower(p['label'])}" for p in U["purposes"][:3] if p["id"] != "other")
+            points.append(f"→ Where my AI hours went: {mix}")
+        if f["output"].get("lines_added"):
+            points.append(f"→ {n(f['output']['lines_added'])} lines built together")
+        points.append(f"→ Power hour: {hour_label(f['rhythm']['peak_hour'])}")
+        if U and len(U["roles"]) >= 2:
+            points.append(f"→ I hired Claude as {len(U['roles'])} people: "
+                          f"{', '.join(soft_lower(r) for r, _ in U['roles'])}")
+        return (f"{year}, wrapped. 🛠\n\n"
+                f"I asked Claude to look back at our year together. Its verdict: I'm {me}. Fair.\n\n"
+                + "\n".join(points) +
+                "\n\nSwipe through 👉 What would your AI job title be?\n\n"
+                f"Made locally with Vibe Wrapped for Claude Code.\n{tags}")
+    burn = ""
+    last = slides[-1] if slides else {}
+    if last.get("lines"):
+        burn = f"→ {last['lines'][0][1]}\n"
+    return (f"I let Claude roast my {year}. It did not hold back. 🔥\n\n"
+            f"Verdict: {per['roast_title']}.\n{burn}\n"
+            "Swipe for the full roast 👉 Would you survive yours?\n\n"
+            "Made locally with Vibe Wrapped for Claude Code.\n#VibeWrapped #KalaaiMode #ClaudeCode #AI")
 
 
 def main(argv=None):
