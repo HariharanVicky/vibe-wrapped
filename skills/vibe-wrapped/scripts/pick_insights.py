@@ -570,7 +570,7 @@ def build_story(f, mode="vibe", spice="spicy", U=None):
         allowed.update(numbers_in(json.dumps(sl, ensure_ascii=False)))
     allowed.update(numbers_in(caption))
     words = {w for w in re.findall(r"[A-Za-z][A-Za-z0-9]*", facts_text(f)) if w[:1].isupper()}
-    return {"allowed_numbers": sorted(allowed), "allowed_words": sorted(words),
+    return {"allowed_numbers": sorted(allowed), "allowed_words": sorted(words), "guide": GUIDE_URL,
             "mode": mode, "spice": spice, "covers": cov, "year": f["period"].get("year"),
             "persona": per, "slides": slides, "caption": caption,
             "understanding": ({"profession": U["profession"], "purposes": U["purposes"], "roles": U["roles"]}

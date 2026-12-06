@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Help the user share their Vibe Wrapped, the way they chose. Nothing is posted by this script.
+"""The two ways to finish a Vibe Wrapped: Preview or Share. Nothing is posted by this script.
 
-  --linkedin video     make a short video of the slides (video.py, needs ffmpeg), copy the caption
-                       (it ends with the link where others can make their own), open LinkedIn in the
-                       user's browser and show the video. The user clicks "Start a post", pastes the
-                       caption, adds the video and presses Post.
-  --linkedin carousel  the same with the PDF (+ > Add a document): LinkedIn shows a document post as
-                       a carousel people swipe through in the feed.
-  --linkedin images    the same with the slide images (shown as a grid that opens into a swipe viewer).
-  --later              open nothing; list the video, PDF, images, caption and share page to use later.
+  --preview            make the video too (if ffmpeg is installed) and open the share page in the
+                       browser: swipe through the slides, download the video, images (zip) or PDF to
+                       post yourself, copy the caption, and the link where others can make their own.
+  --prepare FORMAT     get everything ready for Claude to post on LinkedIn in the user's browser:
+                       FORMAT is video (default), images or carousel (the PDF). Prints JSON with the
+                       caption and the file(s) to attach. Claude then posts only after the user's yes.
+  --manual FORMAT      the fallback when Claude can't use the browser: copy the caption, open
+                       LinkedIn in the user's browser and show the file; the user posts it.
 
-Usage: python3 share.py "<deck folder>" (--linkedin video|carousel|images | --later)
+Usage: python3 share.py "<deck folder>" (--preview | --prepare video|images|carousel | --manual video|images|carousel)
 """
 from __future__ import annotations
 
@@ -76,60 +76,83 @@ def add_video_to_page(folder, video):
     open(page, "w", encoding="utf-8").write(html[:m.start(1)] + payload + html[m.end(1):])
 
 
+def get_files(folder, fmt):
+    """The file(s) to attach for a format, making the video if needed. Returns (files, message)."""
+    pdf = find(folder, "vibe-wrapped-*-mode.pdf")
+    images = sorted(glob.glob(os.path.join(folder, "slide-*.png")))
+    if fmt == "video":
+        vid = find(folder, "vibe-wrapped-*-mode.mp4")
+        msg = ""
+        if not vid:
+            vid, msg = video_mod.make(folder)
+        if vid:
+            add_video_to_page(folder, vid)
+            return [vid], msg
+        return [], msg + " You can share the images or the carousel instead."
+    if fmt == "carousel":
+        return ([pdf], "") if pdf else ([], "No PDF was made (no Chrome, Edge or Chromium found).")
+    return (images, "") if images else ([], "No slide images were made (no Chrome, Edge or Chromium found).")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder")
     g = ap.add_mutually_exclusive_group(required=True)
-    g.add_argument("--linkedin", choices=["video", "carousel", "images"])
-    g.add_argument("--later", action="store_true")
+    g.add_argument("--preview", action="store_true")
+    g.add_argument("--prepare", choices=["video", "images", "carousel"])
+    g.add_argument("--manual", choices=["video", "images", "carousel"])
     a = ap.parse_args(argv)
     folder = os.path.expanduser(a.folder)
-    pdf, zip_ = find(folder, "vibe-wrapped-*-mode.pdf"), find(folder, "vibe-wrapped-*-mode-images.zip")
-    images = sorted(glob.glob(os.path.join(folder, "slide-*.png")))
     cap_path = os.path.join(folder, "caption.txt")
     caption = open(cap_path, encoding="utf-8").read().strip() if os.path.exists(cap_path) else ""
+    page = os.path.join(folder, "index.html")
 
-    if a.later:
-        vid = find(folder, "vibe-wrapped-*-mode.mp4")
-        print("Saved to share later:")
-        for label, p in (("Video", vid), ("PDF carousel", pdf), ("All images (zip)", zip_),
-                         ("Share page", os.path.join(folder, "index.html")), ("Caption", cap_path)):
-            if p and os.path.exists(p):
-                print(f"  {label}: {p}")
-        print(f"  Slide images: {len(images)} PNGs in {folder}")
+    if a.preview:
+        vid, msg = (None, "")
+        if find(folder, "slide-*.png") and shutil.which("ffmpeg"):
+            files, msg = get_files(folder, "video")
+            vid = files[0] if files else None
+        open_file(page)
+        print(f"Opened the preview: {page}")
+        print("On it: swipe through the slides, download the video, images or PDF, copy the caption.")
+        if vid:
+            print(f"Video: {vid}")
+        elif msg:
+            print(msg)
         return 0
 
-    if a.linkedin == "video":
-        vid = find(folder, "vibe-wrapped-*-mode.mp4")
-        if not vid:
-            vid, msg = video_mod.make(folder)
-            print(msg)
-            if not vid:
-                print("You can post the swipeable carousel instead: share.py --linkedin carousel")
-                return 1
-        add_video_to_page(folder, vid)
-        target, attach = vid, f"the video button (or + > Video) > choose {os.path.basename(vid)} > Next"
-    elif a.linkedin == "carousel":
-        if not pdf:
-            print("No PDF was made (no Chrome, Edge or Chromium found). Open the share page instead.")
-            return 1
-        target, attach = pdf, (f"+ (or More) > Add a document > choose {os.path.basename(pdf)} > "
-                               "give it a title such as \"My Vibe Wrapped\"")
-    else:
-        if not images:
-            print("No slide images were made (no Chrome, Edge or Chromium found). Open the share page instead.")
-            return 1
-        target, attach = folder, f"the image button > select slide-01.png to slide-{len(images):02d}.png > Next"
+    fmt = a.prepare or a.manual
+    files, msg = get_files(folder, fmt)
+    if not files:
+        print(msg.strip())
+        return 1
+    if a.prepare:
+        print(json.dumps({"format": fmt, "caption": caption, "files": files,
+                          "linkedin": LINKEDIN, "note": msg.strip()}, indent=2, ensure_ascii=False))
+        return 0
 
     copied = copy_to_clipboard(caption) if caption else False
-    reveal(target)
+    reveal(files[0] if fmt != "images" else folder)
     webbrowser.open(LINKEDIN)
+    attach = {"video": f"the video button (or + > Video) > choose {os.path.basename(files[0])} > Next",
+              "carousel": f"+ (or More) > Add a document > choose {os.path.basename(files[0])} > give it a title",
+              "images": f"the image button > select all {len(files)} slide images > Next"}[fmt]
     print("LinkedIn is opening in your browser (log in first if asked).")
     print("1. Click \"Start a post\" at the top of your feed.")
     print(f"2. {'Paste the caption (it is copied)' if copied else 'Copy the caption from caption.txt and paste it'}.")
     print(f"3. Add: {attach}.")
     print("4. Check the preview, then press Post.")
     return 0
+
+
+def open_file(path):
+    system = platform.system()
+    if system == "Darwin":
+        subprocess.run(["open", path])
+    elif system == "Windows":
+        os.startfile(path)  # type: ignore[attr-defined]
+    else:
+        subprocess.run(["xdg-open", path])
 
 
 if __name__ == "__main__":

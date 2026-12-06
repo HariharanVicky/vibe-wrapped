@@ -295,7 +295,8 @@ class ReviewReadinessTests(unittest.TestCase):
         tpl = open(os.path.join(ROOT, "skills", "vibe-wrapped", "templates", "slides.html")).read()
         self.assertNotIn("http://", tpl)
         # the only web address is LinkedIn, opened by the user's click, with nothing in the address
-        self.assertEqual(set(re.findall(r"https://[^\"'`\s)]+", tpl)), {"https://www.linkedin.com/feed/"})
+        self.assertEqual(set(re.findall(r"https://[^\"'`\s)$]+", tpl)) - {"https://"}, {"https://www.linkedin.com/feed/"})
+        self.assertIn("https://${esc(S.guide)}/", tpl)  # the guide link, from pick_insights.GUIDE_URL
         share = open(os.path.join(SCRIPTS, "share.py")).read()
         self.assertEqual(set(re.findall(r"https://[^\"'`\s)]+", share)), {"https://www.linkedin.com/feed/"})
         for f in os.listdir(SCRIPTS):
@@ -323,13 +324,11 @@ class ReviewReadinessTests(unittest.TestCase):
                                    "--no-images"], stdout=subprocess.DEVNULL)
             html = open(os.path.join(out, "index.html")).read()
             self.assertIn('"files": {}', html)  # no PDF or zip made, so no download buttons
-            r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "share.py"), out, "--later"],
-                               capture_output=True, text=True)
-            self.assertEqual(r.returncode, 0)
-            self.assertIn("Share page", r.stdout)
-            r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "share.py"), out, "--linkedin", "carousel"],
-                               capture_output=True, text=True)
-            self.assertEqual(r.returncode, 1)  # no PDF: says so instead of opening LinkedIn
+            self.assertIn('"guide": "hariharanvicky.github.io/vibe-wrapped"', html)
+            for fmt in ("carousel", "images"):
+                r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "share.py"), out, "--prepare", fmt],
+                                   capture_output=True, text=True)
+                self.assertEqual(r.returncode, 1, fmt)  # nothing to attach: says so, opens nothing
         finally:
             shutil.rmtree(work, ignore_errors=True)
 

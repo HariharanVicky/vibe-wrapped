@@ -1,6 +1,6 @@
 # Privacy
 
-Vibe Wrapped runs on your computer. It has no server, no account and no analytics, and it never posts or uploads anything. You post the slides yourself.
+Vibe Wrapped runs on your computer. It has no server, no account and no analytics, and it sends nothing anywhere unless you choose **Share**. Then Claude posts to your LinkedIn only after you have seen the finished post and said yes.
 
 ## What is read, and why
 
@@ -42,7 +42,7 @@ You see the full preview before you post anything.
 
 ## Network
 
-The scripts make no network calls, and the slide fonts are bundled with the plugin. If you choose to post on LinkedIn (from Claude or the share page's button), LinkedIn opens in your own browser; nothing is sent to it until you start a post, paste, attach and press Post yourself. The video is made on your computer with ffmpeg. The caption is put on your clipboard, never in a web address.
+The scripts make no network calls, and the slide fonts are bundled with the plugin. If you choose **Share**, Claude works in LinkedIn's post box in your own browser (where you're already signed in; it never types a password): it adds the caption and your video or images, shows you the finished post, and presses Post only after your yes. It does nothing else on your account. Without browser control, LinkedIn just opens and you post it yourself. The video is made on your computer with ffmpeg. The caption is put on your clipboard, never in a web address.
 
 ## Contact
 
