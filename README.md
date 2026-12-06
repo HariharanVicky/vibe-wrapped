@@ -13,14 +13,37 @@ Every deck is different. Claude first works out what *you* used it for (building
 
 ## Install
 
-In Claude Code:
+In a terminal (needs the `claude` command from Claude Code):
 
-```
-/plugin marketplace add HariharanVicky/vibe-wrapped
-/plugin install vibe-wrapped@vibe-wrapped
+```bash
+claude plugin marketplace add HariharanVicky/vibe-wrapped
+claude plugin install vibe-wrapped@vibe-wrapped
 ```
 
-Start a new session after installing.
+Start a new Claude Code session after installing.
+
+### Update
+
+```bash
+claude plugin marketplace update vibe-wrapped
+claude plugin update vibe-wrapped@vibe-wrapped
+```
+
+If it says it's already at the latest version, reinstall:
+
+```bash
+claude plugin uninstall vibe-wrapped@vibe-wrapped
+claude plugin install vibe-wrapped@vibe-wrapped
+```
+
+Start a new session after updating.
+
+### Remove
+
+```bash
+claude plugin uninstall vibe-wrapped@vibe-wrapped
+claude plugin marketplace remove vibe-wrapped
+```
 
 ## Use
 

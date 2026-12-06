@@ -86,10 +86,14 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14px;border-top:1px solid
 <section id="install"><div class="wrap two">
   <div>
     <h2>Install</h2>
-    <p style="color:#cfcfd8">In Claude Code (terminal or the desktop app's Code tab), run:</p>
-    <div class="code"><span>/plugin marketplace add HariharanVicky/vibe-wrapped</span><button data-copy>Copy</button></div>
-    <div class="code"><span>/plugin install vibe-wrapped@vibe-wrapped</span><button data-copy>Copy</button></div>
-    <p style="color:#cfcfd8;margin-top:14px">Then start a new session.</p>
+    <p style="color:#cfcfd8">In a terminal (needs the <code>claude</code> command from Claude Code), run:</p>
+    <div class="code"><span>claude plugin marketplace add HariharanVicky/vibe-wrapped</span><button data-copy>Copy</button></div>
+    <div class="code"><span>claude plugin install vibe-wrapped@vibe-wrapped</span><button data-copy>Copy</button></div>
+    <p style="color:#cfcfd8;margin-top:14px">Then start a new Claude Code session.</p>
+    <h3 style="margin-top:26px">Update</h3>
+    <div class="code"><span>claude plugin marketplace update vibe-wrapped</span><button data-copy>Copy</button></div>
+    <div class="code"><span>claude plugin update vibe-wrapped@vibe-wrapped</span><button data-copy>Copy</button></div>
+    <p style="color:#cfcfd8;margin-top:14px">Says it's already up to date? Run <code>claude plugin uninstall vibe-wrapped@vibe-wrapped</code>, then the install command again. Start a new session after updating.</p>
   </div>
   <div>
     <h2>Then ask</h2>
@@ -110,7 +114,7 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14px;border-top:1px solid
     <div class="step"><b>Anything personal? It asks first</b><span>A home project, travel, health… nothing personal goes on a slide unless you say yes.</span></div>
     <div class="step"><b>Your deck is designed</b><span>12–15 slides at LinkedIn's portrait size. Every number is measured by scripts, never made up, and checked before drawing.</span></div>
     <div class="step"><b>Your caption, your tone</b><span>A ready LinkedIn caption, proud, funny or short, with a link so others can make their own.</span></div>
-    <div class="step"><b>Preview or Share</b><span><b style="display:inline">Preview</b> opens your deck in the browser with downloads for the video, images and PDF. <b style="display:inline">Share</b> has Claude post it on LinkedIn as a video or images people swipe through: it prepares the post in your browser, shows it to you, and publishes only after your yes.</span></div>
+    <div class="step"><b>Preview, then post it yourself</b><span>Your deck opens in the browser as a swipeable carousel. After the last slide, download the video, the PDF carousel or all images, copy the caption and open LinkedIn.</span></div>
   </div>
 </div></section>
 
@@ -123,7 +127,7 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14px;border-top:1px solid
       <li>Chat titles and prompt patterns only if you opt in, and never on a slide.</li>
       <li>Blocks names, emails, links and sensitive topics on every slide.</li>
       <li>Working files are deleted at the end; only your slides stay.</li>
-      <li>Never posts without your yes: you see the finished post first.</li>
+      <li>Never posts for you: you download your slides and post them yourself.</li>
     </ul>
     <p style="margin-top:12px"><a href="https://github.com/HariharanVicky/vibe-wrapped/blob/main/PRIVACY.md">Read the full privacy notes →</a></p>
   </div>
