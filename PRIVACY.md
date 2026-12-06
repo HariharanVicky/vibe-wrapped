@@ -46,4 +46,4 @@ None. The scripts make no network calls, and the slide fonts are bundled with th
 
 ## Contact
 
-Questions: [GitHub Issues](https://github.com/Hariharan27/vibe-wrapped/issues). Security problems: [SECURITY.md](SECURITY.md).
+Questions: [GitHub Issues](https://github.com/HariharanVicky/vibe-wrapped/issues). Security problems: [SECURITY.md](SECURITY.md).

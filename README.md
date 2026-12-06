@@ -14,7 +14,7 @@ Every deck is different. Claude first works out what *you* used it for (building
 In Claude Code:
 
 ```
-/plugin marketplace add Hariharan27/vibe-wrapped
+/plugin marketplace add HariharanVicky/vibe-wrapped
 /plugin install vibe-wrapped@vibe-wrapped
 ```
 
@@ -76,7 +76,7 @@ python3 cleanup.py /tmp/vw
 
 ## Support
 
-- Questions and bugs: [GitHub Issues](https://github.com/Hariharan27/vibe-wrapped/issues)
+- Questions and bugs: [GitHub Issues](https://github.com/HariharanVicky/vibe-wrapped/issues)
 - Security problems: [SECURITY.md](SECURITY.md)
 - Privacy: [PRIVACY.md](PRIVACY.md)
 
