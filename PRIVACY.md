@@ -1,21 +1,49 @@
 # Privacy
 
-Vibe Wrapped runs entirely on your computer. There is no server, account or upload.
+Vibe Wrapped runs on your computer. It has no server, no account and no analytics, and it never posts or uploads anything. You post the slides yourself.
 
-**Read by default (metadata only):** timestamps, session IDs, model names, token and line counts, tool names, the file extension of edited files, the first program name of shell commands, skill and connector names, permission decisions, pull request numbers and git branch names.
+## What is read, and why
 
-**Read only if you opt in to "deeper personal insights":**
-- your prompt text, to count patterns (opening word, length, please/thank-you, question marks). Only the counts are kept; the text is never saved, shown or sent.
-- the short titles Claude Code gives your chats. They go into `signals.json` on your computer so Claude, in your own session, can tell what each chat was for (coding, specs, planning, a home project…). They are never put on a slide or in the caption; the copy checker blocks them.
+| Read from your Claude Code logs | Why it's needed | On a slide? |
+|---|---|---|
+| Timestamps | Your rhythm: power hour, busiest day, longest session | As counts and times |
+| Model names, token and line counts, thinking time | What you built, how deeply Claude thought | As totals |
+| Tool names, the first program name of shell commands (e.g. `git`, `pytest`) | How you worked: building, testing, browsing | As counts |
+| File extensions of edited files (e.g. `.py`, `.md`) | Your languages, and what each chat was for | As language names |
+| Skill and connector names, permission decisions, pull request numbers, branch names | Your toolbox, trust, what you shipped | As counts |
+| Project folder names | Grouping chats | Only as "Project A, B…", unless you choose to show names |
+| **Opt-in:** your prompt text | Counting prompting patterns (opening word, length, please/thank-you) | Only the counts; text is never kept |
+| **Opt-in:** the short titles Claude Code gives your chats | Helping Claude tell what each chat was for | **Never** |
 
-**Nothing personal without your yes:** if Claude spots personal work (a home project, health, travel, job search…), it asks you about each one ("Would you mind sharing this?") before it can appear. Until you say yes it is counted as "Other work". You can keep any purpose off the slides.
+**Never read:** code, file contents, Claude's replies, command arguments.
 
-**Guards on every slide, in both modes:** no session titles; no names taken from your titles (clients, colleagues, projects); no emails, web links or @handles; no sensitive words (health, family, religion, caste, gender and similar), except the name of a personal purpose you agreed to share; and no number the scripts didn't measure. You also see the full preview before posting.
+## What Claude sees
 
-**How Claude reads your year:** Claude, in your session, groups your chats into purposes (for example "Building software" or "Requirements, specs and docs") and suggests your profession. You confirm or change it before any slide is made. The scripts then count hours and shares; Claude never makes up a number. Purpose cards carry an "AI's read" tag.
+To work out what you used it for, Claude (in your own Claude Code session) reads a per-chat summary: dates, hours, prompt counts, file types, program names, and the titles only if you opted in. That goes through your Claude Code session like anything else Claude reads in a conversation. Claude groups your chats into purposes (e.g. "Building software") and suggests your profession; **you confirm or change it** before any slide is made. Claude never makes up a number: the scripts count everything.
 
-**Never read or kept:** code, file contents, Claude's replies, command arguments, or conversation text.
+## Nothing personal without your yes
 
-**Kept on your computer:** `facts.json` (numbers only), `signals.json` (one line per chat: times, file types, program names, and titles only if you opted in), `understanding.json`, the story file and the slides. Project names are replaced by "Project A, B…" unless you choose to show them. The cost estimate stays in `facts.json` and is never put on a slide.
+If Claude spots personal work (a home project, health, travel, job search…), it asks you about each one by name ("Would you mind sharing this?") before it can appear. Until you say yes, it is counted as "Other work". You can keep any purpose off the slides.
 
-**Leaves your computer:** only the files you choose to post yourself.
+## Guards on every slide, in both modes
+
+- no session titles
+- no names taken from your titles (clients, colleagues, projects), no emails, web links or @handles
+- no sensitive words (health, family, religion, caste, gender and similar), except the name of a personal purpose you agreed to share
+- no number the scripts didn't measure
+- the cost estimate is never put on a slide
+
+You see the full preview before you post anything.
+
+## What is kept, and for how long
+
+- **While the deck is being made:** working files in `~/Vibe Wrapped/<year>/` (`facts.json`, `signals.json`, `understanding.json`, story files).
+- **At the end:** these are deleted. Only your slides stay: the PNGs, PDF, caption and preview page in `~/Vibe Wrapped/<year>/<Mode>/`. Delete that folder whenever you like.
+
+## Network
+
+The slide page loads two fonts (Unbounded, Inter) from Google Fonts while drawing; only the font files are requested. Nothing else goes over the network.
+
+## Contact
+
+Questions: [GitHub Issues](https://github.com/Hariharan27/vibe-wrapped/issues). Security problems: [SECURITY.md](SECURITY.md).

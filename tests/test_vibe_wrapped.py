@@ -16,6 +16,8 @@ import check_copy  # noqa: E402
 import collect_facts  # noqa: E402
 import pick_insights  # noqa: E402
 import understanding  # noqa: E402
+import cleanup  # noqa: E402
+import demo_logs  # noqa: E402
 from readers import claude_code  # noqa: E402
 
 
@@ -233,6 +235,67 @@ class UnderstandingTests(unittest.TestCase):
         self.assertFalse(check_copy.distinctive("Interior design"))
         self.assertTrue(check_copy.distinctive("Write requirements for review"))
         self.assertTrue(check_copy.distinctive("Meera's doc"))
+
+
+class ReviewReadinessTests(unittest.TestCase):
+    def test_demo_logs_run_end_to_end_and_cleanup(self):
+        work = tempfile.mkdtemp(prefix="vw-demo-")
+        try:
+            py = sys.executable
+            logs = os.path.join(work, "demo-logs")
+            self.assertGreater(demo_logs.make(logs, 2026), 30)
+            facts, sig = os.path.join(work, "facts.json"), os.path.join(work, "signals.json")
+            subprocess.check_call([py, os.path.join(SCRIPTS, "collect_facts.py"), "--root", logs, "--year", "2026",
+                                   "--out", facts, "--signals", sig, "--prompt-style", "--titles"],
+                                  stdout=subprocess.DEVNULL)
+            signals = json.load(open(sig))
+            self.assertTrue(all(x.get("title") for x in signals["sessions"]))
+            und = {"profession": {"label": "Developer"}, "persona": {"name": "Builder-Planner"},
+                   "purposes": [{"id": "build", "label": "Building software", "role": "Developer",
+                                 "sessions": [x["id"] for x in signals["sessions"]][:30]},
+                                {"id": "docs", "label": "Requirements, specs and docs", "role": "Business analyst",
+                                 "sessions": [x["id"] for x in signals["sessions"]][30:]}]}
+            json.dump(und, open(os.path.join(work, "understanding.json"), "w"))
+            story = os.path.join(work, "story-vibe.json")
+            subprocess.check_call([py, os.path.join(SCRIPTS, "pick_insights.py"), facts, "--understanding",
+                                   os.path.join(work, "understanding.json"), "--signals", sig, "--out", story],
+                                  stdout=subprocess.DEVNULL)
+            subprocess.check_call([py, os.path.join(SCRIPTS, "check_copy.py"), story, "--signals", sig],
+                                  stdout=subprocess.DEVNULL)
+            out = os.path.join(work, "Vibe Mode")
+            subprocess.check_call([py, os.path.join(SCRIPTS, "render.py"), story, "--out-dir", out, "--no-images"],
+                                  stdout=subprocess.DEVNULL)
+            html = open(os.path.join(out, "index.html")).read()
+            self.assertNotIn('"understanding"', html)  # Claude's read of the year stays out of the page
+            for title in {x["title"] for x in signals["sessions"]}:
+                self.assertNotIn(title, html)
+            removed = cleanup.cleanup(work)
+            self.assertEqual(sorted(os.listdir(work)), ["Vibe Mode"])
+            self.assertIn("understanding.json", removed)
+            self.assertIn("demo-logs/", removed)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
+    def test_chapters_and_roles_fit_their_slides(self):
+        sessions = [sig(f"s{m:02d}", f"{m:02d}", 1.0, None) for m in range(1, 13)]
+        und = {"purposes": [{"id": f"p{k}", "label": lab, "role": role,
+                             "sessions": [f"s{m:02d}" for m in range(1, 13) if m % 6 == k]}
+                            for k, (lab, role) in enumerate([("Building software", "Developer"),
+                                                             ("Testing and QA", "QA engineer"),
+                                                             ("Design and UI", "Designer"),
+                                                             ("Data and analysis", "Analyst"),
+                                                             ("Planning and project management", "Project manager"),
+                                                             ("Research and exploration", "Researcher")])]}
+        U = understanding.measure(und, {"sessions": sessions})
+        self.assertLessEqual(len(U["chapters"]), 4)
+        self.assertLessEqual(len(U["roles"]), 5)
+
+    def test_skill_never_edits_settings(self):
+        skill = open(os.path.join(ROOT, "skills", "vibe-wrapped", "SKILL.md")).read()
+        self.assertIn("Don't edit the settings file", skill)
+        for f in os.listdir(SCRIPTS):
+            if f.endswith(".py"):
+                self.assertNotIn("settings.json", open(os.path.join(SCRIPTS, f)).read(), f)
 
 
 class CliTest(unittest.TestCase):

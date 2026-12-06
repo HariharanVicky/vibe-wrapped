@@ -1,6 +1,6 @@
 ---
 name: vibe-wrapped
-description: Make the user's "Vibe Wrapped", a year-in-review carousel of how they worked with Claude Code (inspired by year-end music recaps), in Vibe Mode (celebration) or Kalaai Mode (a roast), ready to post on LinkedIn. Use when the user asks for their Vibe Wrapped, their AI year in review, their Claude Code wrapped or recap, to roast their Claude usage, or runs /vibe-wrapped. Reads only the user's own local Claude Code logs; nothing is uploaded.
+description: Make the user's "Vibe Wrapped", a year-in-review carousel of how they worked with Claude Code (inspired by year-end music recaps), in Vibe Mode (celebration) or Kalaai Mode (a roast), ready to post on LinkedIn. Use when the user asks for their Vibe Wrapped, their AI year in review, their Claude Code wrapped or recap, to roast their Claude usage, or runs /vibe-wrapped. Reads the user's own local Claude Code logs (metadata by default), has no server of its own and never posts or uploads anything; it can also run on made-up sample data.
 ---
 
 # Vibe Wrapped
@@ -19,6 +19,14 @@ Ask these together in one go (use the question tool if you have one), with these
 
 Use the current year unless the user names another period.
 
+**Trying it with sample data:** if the user asks for a demo, to try it without their own logs, or has no Claude Code history yet, use made-up logs instead (skip question 2's privacy explanation; nothing real is read):
+
+```bash
+python3 scripts/demo_logs.py "<work>/demo-logs" --year <year>
+```
+
+Then add `--root "<work>/demo-logs" --prompt-style --titles` to the collect step below, and say on hand-over that the deck is from sample data.
+
 ## 2. Collect the facts
 
 Use a work folder `~/Vibe Wrapped/<year>/` (create it). Then:
@@ -31,7 +39,7 @@ Add `--prompt-style --titles` only if they said yes to question 2, and `--show-p
 
 - If it reports no activity, tell the user there's no Claude Code activity for that period on this computer and stop.
 - Read `coverage` in facts.json. If `active_days` is under 7, say the deck will be short.
-- **Log retention:** Claude Code deletes logs after 30 days unless `cleanupPeriodDays` is set in `~/.claude/settings.json`. If it is missing or below 365, tell the user their recap only covers `first_day` to `last_day` for this reason, and **ask** whether to set `"cleanupPeriodDays": 400` so next year's Wrapped covers the whole year. Change the file only if they say yes, keeping every other setting.
+- **Log retention:** Claude Code deletes logs after 30 days unless `cleanupPeriodDays` is set in `~/.claude/settings.json`. If `coverage.first_day` is less than a year back, tell the user their recap only covers `first_day` to `last_day` for this reason. Tell them that if they want next year's Wrapped to cover the whole year, they can add `"cleanupPeriodDays": 400` to that file themselves. Don't edit the settings file for them.
 
 ## 3. Understand what they used Claude for
 
@@ -92,8 +100,18 @@ Tell the user, briefly:
 - **To post on LinkedIn** (they post it themselves): Start a post → the **+** or **More** button → **Add a document** → upload the PDF → give it a title such as "My 2026 Vibe Wrapped" → paste the caption → Post. A single image works too: use `slide-01.png` or the summary slide.
 - Offer the other mode ("Want the Kalaai Mode version too?"). Running it again later picks up new activity.
 
+## 8. Clean up
+
+When the user is done (they don't want the other mode, or both are made), delete the working files so no profile of their year is left behind:
+
+```bash
+python3 scripts/cleanup.py "<work>"
+```
+
+This removes signals.json, understanding.json, facts.json, the story files and any demo logs, and keeps only the `<Mode name>` folders with the slides. Tell the user in one line that the working files were deleted.
+
 Never post, upload or send anything for the user, and don't open LinkedIn pages that take actions.
 
 ## Privacy (tell the user if they ask)
 
-Only metadata is read by default: times, tool names, models, file types, line counts and similar. With the deeper-insights opt-in, session titles are read by Claude in this chat to understand the work, and prompt text is counted; neither is shown on a slide. No code, file contents or conversation text is stored or shown. Nothing leaves the computer; only the files the user chooses to post do. The dollar estimate is kept in facts.json under `private` and never put on a slide.
+Only metadata is read by default: times, tool names, models, file types, line counts and similar. With the deeper-insights opt-in, session titles are read by Claude in this chat to understand the work, and prompt text is counted; neither is shown on a slide. No code, file contents or replies are read. You (Claude) see a per-chat summary in this session, the same way you see anything in a conversation; the plugin sends nothing anywhere else, and the slide page only fetches two fonts from Google Fonts. Working files are deleted at the end (step 8); only the slides stay. Full details: PRIVACY.md in the plugin folder. The dollar estimate is kept in facts.json under `private` and never put on a slide.

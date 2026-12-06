@@ -175,20 +175,29 @@ def measure(understanding: dict, signals: dict) -> dict:
     for p in main:
         if p["share"] >= 5 and p["role"] not in [r[0] for r in roles]:
             roles.append((p["role"], p["share"]))
+    roles = roles[:5]  # the slide has room for five job titles
 
-    # Chapters: the purpose with the most hours in each month; repeats merged.
-    by_month = collections.defaultdict(collections.Counter)
+    # Chapters: the purpose with the most hours in each period (a month, or a quarter when the
+    # year is long), repeats merged; at most four, so the timeline fits one slide.
+    months = sorted({sig[i]["start"][:7] for p in main for i in p["_ids"]})
+    period = (lambda m: m) if len(months) <= 4 else (lambda m: f"{m[:4]}-Q{(int(m[5:7]) - 1) // 3}")
+    by_period = collections.defaultdict(collections.Counter)
+    span = collections.defaultdict(list)
     for p in main:
         for i in p["_ids"]:
             s = sig[i]
-            by_month[s["start"][:7]][p["label"]] += s["hours"] or 0.01
+            key = period(s["start"][:7])
+            by_period[key][p["label"]] += s["hours"] or 0.01
+            span[key].append(s["start"][:7])
     chapters = []
-    for m in sorted(by_month):
-        label = by_month[m].most_common(1)[0][0]
+    for key in sorted(by_period):
+        label = by_period[key].most_common(1)[0][0]
+        first, last = month_label(min(span[key])), month_label(max(span[key]))
         if chapters and chapters[-1]["label"] == label:
-            chapters[-1]["to"] = month_label(m)
+            chapters[-1]["to"] = last
         else:
-            chapters.append({"from": month_label(m), "to": month_label(m), "label": label})
+            chapters.append({"from": first, "to": last, "label": label})
+    chapters = chapters[:4]
 
     side = next((p for p in main if p["personal"] and p["hours"] >= 0.5), None)
     prof = understanding.get("profession") or {}

@@ -99,7 +99,9 @@ def main(argv=None):
             os.remove(os.path.join(out, old))
 
     html = open(TEMPLATE, encoding="utf-8").read()
-    payload = json.dumps(story, ensure_ascii=False).replace("</", "<\\/")
+    # the page needs only the slides: Claude's read of the year (purposes, profession) stays out of it
+    page_story = {k: v for k, v in story.items() if k != "understanding"}
+    payload = json.dumps(page_story, ensure_ascii=False).replace("</", "<\\/")
     html = html.replace("/*STORY_JSON*/null", payload)
     index = os.path.join(out, "index.html")
     with open(index, "w", encoding="utf-8") as fh:
