@@ -118,7 +118,7 @@ class CollectTests(unittest.TestCase):
         story["slides"][0]["line"] = "You saved 37 hours this year."
         self.assertTrue(any("37" in p for p in check_copy.check(story)))
         roast = pick_insights.build_story(self.f, "kalaai")
-        roast["slides"][-1]["lines"][0][1] = "You're lazy."
+        next(sl for sl in roast["slides"] if sl["type"] == "roast_summary")["lines"][0][1] = "You're lazy."
         self.assertTrue(any("lazy" in p for p in check_copy.check(roast)))
 
 
@@ -294,10 +294,10 @@ class ReviewReadinessTests(unittest.TestCase):
         import re
         tpl = open(os.path.join(ROOT, "skills", "vibe-wrapped", "templates", "slides.html")).read()
         self.assertNotIn("http://", tpl)
-        # the only web address is LinkedIn's post box, opened by the user's click, with nothing in the address
-        self.assertEqual(set(re.findall(r"https://[^\"'`\s)]+", tpl)), {"https://www.linkedin.com/feed/?shareActive=true"})
+        # the only web address is LinkedIn, opened by the user's click, with nothing in the address
+        self.assertEqual(set(re.findall(r"https://[^\"'`\s)]+", tpl)), {"https://www.linkedin.com/feed/"})
         share = open(os.path.join(SCRIPTS, "share.py")).read()
-        self.assertEqual(set(re.findall(r"https://[^\"'`\s)]+", share)), {"https://www.linkedin.com/feed/?shareActive=true"})
+        self.assertEqual(set(re.findall(r"https://[^\"'`\s)]+", share)), {"https://www.linkedin.com/feed/"})
         for f in os.listdir(SCRIPTS):
             if f.endswith(".py"):
                 code = open(os.path.join(SCRIPTS, f)).read()
@@ -314,7 +314,7 @@ class ReviewReadinessTests(unittest.TestCase):
             logs.cleanup()
             f = collect_facts.build_facts(u, dt.date(2026, 1, 1), dt.date(2026, 12, 31))
             story = pick_insights.build_story(f, "vibe")
-            self.assertIn("Swipe through", story["caption"])
+            self.assertIn("job title", story["caption"])
             self.assertEqual(check_copy.check(story), [])
             sp = os.path.join(work, "story.json")
             json.dump(story, open(sp, "w"))
@@ -332,6 +332,50 @@ class ReviewReadinessTests(unittest.TestCase):
             self.assertEqual(r.returncode, 1)  # no PDF: says so instead of opening LinkedIn
         finally:
             shutil.rmtree(work, ignore_errors=True)
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg not installed")
+    def test_video_from_slides(self):
+        import video
+        work = tempfile.mkdtemp(prefix="vw-video-")
+        try:
+            png = os.path.join(work, "slide-01.png")
+            subprocess.check_call(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=purple:s=1080x1350",
+                                   "-frames:v", "1", png])
+            shutil.copy(png, os.path.join(work, "slide-02.png"))
+            open(os.path.join(work, "vibe-wrapped-vibe-mode.pdf"), "w").close()
+            out, msg = video.make(work, seconds=1.0)
+            self.assertTrue(out and out.endswith("vibe-wrapped-vibe-mode.mp4") and os.path.getsize(out) > 0, msg)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
+    def test_video_without_ffmpeg_says_how(self):
+        import video
+        work = tempfile.mkdtemp(prefix="vw-noff-")
+        try:
+            open(os.path.join(work, "slide-01.png"), "wb").close()
+            old = os.environ.get("PATH", "")
+            os.environ["PATH"] = work
+            try:
+                out, msg = video.make(work)
+            finally:
+                os.environ["PATH"] = old
+            self.assertIsNone(out)
+            self.assertIn("ffmpeg", msg)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
+    def test_end_slide_and_caption_link(self):
+        logs = FakeLogs()
+        u = claude_code.read(logs.root, dt.date(2026, 1, 1), dt.date(2026, 12, 31))
+        logs.cleanup()
+        f = collect_facts.build_facts(u, dt.date(2026, 1, 1), dt.date(2026, 12, 31))
+        for mode in ("vibe", "kalaai"):
+            story = pick_insights.build_story(f, mode)
+            self.assertEqual(story["slides"][-1]["type"], "try_it")
+            self.assertIn(pick_insights.GUIDE_URL, story["caption"])
+            self.assertEqual(check_copy.check(story), [], mode)  # the guide link is allowed
+            story["caption"] += " Write to me at a@b.com"
+            self.assertTrue(any("a@b.com" in p for p in check_copy.check(story)))
 
     def test_skill_never_edits_settings(self):
         skill = open(os.path.join(ROOT, "skills", "vibe-wrapped", "SKILL.md")).read()

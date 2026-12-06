@@ -21,7 +21,7 @@ import re
 import sys
 
 sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
-from pick_insights import numbers_in  # noqa: E402
+from pick_insights import GUIDE_URL, numbers_in  # noqa: E402
 from understanding import find_private, private_names  # noqa: E402
 
 TEXT_KEYS = {"headline", "headline2", "line", "line2", "kicker", "big", "short", "sub", "gentle", "spicy",
@@ -78,7 +78,7 @@ def check(story, titles=(), signals=None):
         for title in titles:
             if distinctive(title) and title.lower() in low:
                 problems.append(f"{where}: contains a session title (titles are private) -> \"{t}\"")
-        leak = find_private(t, names)
+        leak = find_private(t.replace("https://" + GUIDE_URL, "").replace(GUIDE_URL, ""), names)
         if leak:
             problems.append(f"{where}: names something private '{leak}' -> \"{t}\"")
         scan = t

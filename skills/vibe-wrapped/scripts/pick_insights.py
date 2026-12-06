@@ -26,6 +26,7 @@ import understanding as und  # noqa: E402
 
 MAX_MIDDLE_VIBE = 9      # slides between persona and summary
 MAX_ROAST_SLIDES = 4     # roast slides between roast cover and roast summary
+GUIDE_URL = "hariharanvicky.github.io/vibe-wrapped"   # the user guide, where others can make their own
 
 
 # ---------- helpers ----------
@@ -549,13 +550,18 @@ def build_story(f, mode="vibe", spice="spicy", U=None):
         slides.append({"type": "roast_summary", "kicker": "My Vibe Wrapped · Kalaai Mode",
                        "lines": [[r["short"], r[spice]] for _, r in rs[:4]],
                        "quote": None})
+    slides.append({"type": "try_it", "kicker": "Your turn",
+                   "headline": "Make your own Vibe Wrapped.",
+                   "line": "Free. Runs on your own machine with Claude Code. Nothing is uploaded.",
+                   "link": GUIDE_URL})
     for i, sl in enumerate(slides):
         sl["index"] = i
     if U and mode == "vibe":
         side = [sl for sl in slides if sl["type"] == "side_quest"]
-        if side and slides[-2] is not side[0]:  # side quest just before the summary
+        if side:  # side quest just before the summary
             slides.remove(side[0])
-            slides.insert(len(slides) - 1, side[0])
+            at = next(k for k, sl in enumerate(slides) if sl["type"] == "summary")
+            slides.insert(at, side[0])
         for i, sl in enumerate(slides):
             sl["index"] = i
     caption = make_caption(f, per, mode, slides, U)
@@ -629,16 +635,16 @@ def make_caption(f, per, mode, slides, U=None):
         return (f"{year}, wrapped. 🛠\n\n"
                 f"I asked Claude to look back at our year together. Its verdict: I'm {me}. Fair.\n\n"
                 + "\n".join(points) +
-                "\n\nSwipe through 👉 What would your AI job title be?\n\n"
-                f"Made locally with Vibe Wrapped for Claude Code.\n{tags}")
+                "\n\nWhat would your AI job title be? 👇\n\n"
+                f"Make your own (free, runs on your machine): {GUIDE_URL}\n{tags}")
     burn = ""
-    last = slides[-1] if slides else {}
+    last = next((sl for sl in slides if sl.get("type") == "roast_summary"), {})
     if last.get("lines"):
         burn = f"→ {last['lines'][0][1]}\n"
     return (f"I let Claude roast my {year}. It did not hold back. 🔥\n\n"
             f"Verdict: {per['roast_title']}.\n{burn}\n"
-            "Swipe for the full roast 👉 Would you survive yours?\n\n"
-            "Made locally with Vibe Wrapped for Claude Code.\n#VibeWrapped #KalaaiMode #ClaudeCode #AI")
+            "Would you survive yours? 👇\n\n"
+            f"Get roasted yourself (free, runs on your machine): {GUIDE_URL}\n#VibeWrapped #KalaaiMode #ClaudeCode #AI")
 
 
 def main(argv=None):

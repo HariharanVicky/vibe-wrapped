@@ -163,6 +163,9 @@ def main(argv=None):
             for png in made:
                 z.write(png, os.path.basename(png))
     files = {}
+    video = os.path.join(out, f"vibe-wrapped-{story['mode']}-mode.mp4")
+    if os.path.exists(video) and made:
+        os.remove(video)  # slides changed: the video is made again by share.py / video.py
     if pdf:
         files["pdf"] = os.path.basename(pdf)
     if made:

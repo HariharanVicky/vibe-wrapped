@@ -7,6 +7,8 @@ Your year with Claude Code as a designed slide carousel you can post on LinkedIn
 
 Every deck is different. Claude first works out what *you* used it for (building software, writing specs, planning, testing, design, a side quest at home…) and your likely profession. You confirm it, and the deck leads with the cards that matter for you: a developer's deck and a business analyst's deck look different.
 
+**Guide and live demo:** https://hariharanvicky.github.io/vibe-wrapped/
+
 *Vibe Wrapped is an independent project. It is not affiliated with, sponsored or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic and are used here only to say what the plugin works with.*
 
 ## Install
@@ -30,13 +32,15 @@ Try one of these:
 
 Or type `/vibe-wrapped`. Claude asks three questions (mode; whether to allow deeper personal insights from session titles and prompting style; whether to hide project names), shows what it thinks you used Claude for, and asks before putting anything personal on a slide. It writes a LinkedIn caption with you (proud, funny, short or your own words), then asks how you want to share:
 
-1. **Post on LinkedIn as a swipeable carousel**: your caption is copied, LinkedIn's post box opens in your browser and the PDF is shown. Paste, attach the PDF (+ → Add a document), press Post. LinkedIn shows it as a carousel people swipe through.
-2. **Post on LinkedIn as images**: the same, with the slide images.
-3. **Save to share later.**
+1. **Post a video on LinkedIn** (recommended): your slides become a short video that swipes from slide to slide and ends with a link where others can make their own. Your caption is copied, LinkedIn opens, and the video is shown: click **Start a post**, paste, add the video, press Post. Needs [ffmpeg](https://ffmpeg.org).
+2. **Post the swipeable carousel**: the same with the PDF (+ → Add a document); LinkedIn shows it as a carousel people swipe through.
+3. **Post the images.**
+4. **Save to share later.**
 
 Everything is in `~/Vibe Wrapped/<year>/<Mode>/`:
 
-- `index.html`: the **share page**, with your slides as a swipeable carousel, the caption, and buttons to post on LinkedIn, download the PDF or all images, and copy the caption
+- `index.html`: the **share page**, with your slides as a swipeable carousel, the caption, and buttons to post on LinkedIn, download the video, PDF or all images, and copy the caption
+- `vibe-wrapped-<mode>-mode.mp4`: the video (when you choose to post one)
 - `vibe-wrapped-<mode>-mode.pdf`: the carousel, for a LinkedIn document post
 - `slide-01.png` …: each slide at 1080×1350, and all of them in `vibe-wrapped-<mode>-mode-images.zip`
 - `caption.txt`: the caption
@@ -49,12 +53,12 @@ You always press Post yourself. Vibe Wrapped never posts, fills in LinkedIn for 
 - **Shares with Claude, in your own session:** a per-chat summary (dates, hours, file types, program names, and titles if you opted in) so Claude can work out what each chat was for. This goes through your Claude Code session like anything else Claude reads. Vibe Wrapped has no server of its own and sends nothing anywhere else.
 - **Writes** working files to `~/Vibe Wrapped/<year>/` and **deletes them at the end**, keeping only your slides.
 - **Runs** the Chrome, Edge or Chromium already on your computer in the background (headless) to turn the slides into PNG images and a PDF. No browser? You still get `index.html`.
-- **Works offline:** the slide fonts (Unbounded and Inter, SIL Open Font License) are bundled in `templates/fonts/`, so drawing the slides makes no network calls. The only web page it ever opens is LinkedIn's post box, in your own browser, and only when you choose to post.
+- **Works offline:** the slide fonts (Unbounded and Inter, SIL Open Font License) are bundled in `templates/fonts/`, so drawing the slides makes no network calls. The only web page it ever opens is LinkedIn, in your own browser, and only when you choose to post. The last slide and the caption carry a link to this project's guide page so others can make their own; you can remove it from the caption.
 - **Does not change** your Claude Code settings. Claude Code keeps logs for 30 days by default, so a first run may cover only the last month. To keep a full year for next time, add `"cleanupPeriodDays": 400` to `~/.claude/settings.json` yourself.
 
 ## Needs
 
-Python 3.9+ (standard library only) and, for images and the PDF, Chrome, Edge or Chromium. Built for macOS, Windows and Linux.
+Python 3.9+ (standard library only); for images and the PDF, Chrome, Edge or Chromium; for the video, ffmpeg. Built for macOS, Windows and Linux.
 
 ## How it works
 
@@ -63,10 +67,10 @@ Python 3.9+ (standard library only) and, for images and the PDF, Chrome, Edge or
 3. `pick_insights.py`: picks your slides, persona and roasts. Every number is calculated here, never by Claude.
 4. `check_copy.py`: blocks invented numbers, session titles, names, emails, links and sensitive topics.
 5. `render.py`: slides → PNG + PDF + images zip + the share page.
-6. `share.py`: opens LinkedIn's post box with your caption copied, or lists the files to share later.
+6. `video.py` makes the video from the slides; `share.py` copies the caption, opens LinkedIn and shows the file to attach, or lists the files to share later.
 7. `cleanup.py`: deletes the working files.
 
-`demo_logs.py` writes a made-up year of logs for trying it out. Run the tests with `python3 -m unittest discover -s tests`.
+`demo_logs.py` writes a made-up year of logs for trying it out. The guide page lives in `docs/`; rebuild its demo decks with `python3 tools/build_guide_demo.py`. Run the tests with `python3 -m unittest discover -s tests`.
 
 ## For reviewers: testing without real data
 

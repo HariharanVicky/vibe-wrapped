@@ -97,21 +97,24 @@ It prints JSON with the folder, the PNG list, the PDF, the images zip and `capti
 
 Tell the user their persona (from `story.persona.title`, or `roast_title` in Kalaai Mode) and two or three standout numbers. Then ask how they want to share (use the question tool if you have one):
 
-1. **Post on LinkedIn as a swipeable carousel** (recommended): LinkedIn shows a document post as a carousel people swipe through in the feed. Every page is one of the slide images.
-2. **Post on LinkedIn as images**: LinkedIn shows several images as a grid that opens into a swipe viewer.
-3. **Save to share later**: keep the PDF, the images (also as one zip) and the share page.
+1. **Post a video on LinkedIn** (recommended): the slides play as a short video, swiping from one to the next and ending on "Make your own Vibe Wrapped" with the link to the user guide, so people who see the post can try it.
+2. **Post the swipeable carousel on LinkedIn**: LinkedIn shows a document post as a carousel people swipe through in the feed.
+3. **Post the images on LinkedIn**: shown as a grid that opens into a swipe viewer.
+4. **Save to share later**: keep the video, PDF, images (also as one zip) and the share page.
 
-For 1 or 2, run:
+For 1 to 3, run:
 
 ```bash
-python3 scripts/share.py "<work>/<Mode name>" --linkedin carousel|images
+python3 scripts/share.py "<work>/<Mode name>" --linkedin video|carousel|images
 ```
 
-It copies the caption to the clipboard, opens LinkedIn's post box in the user's own browser (they log in there if needed) and shows the PDF or the images folder. Relay its three steps: paste the caption, attach the PDF (+ → Add a document, give it a title such as "My <year> Vibe Wrapped") or all the slide images, check the preview, press **Post**. If they're not logged in to LinkedIn or would rather not post now, offer option 3.
+For `video` it first makes the video (`scripts/video.py`, about 5 seconds). It needs **ffmpeg**; if it isn't installed the script says how to install it (`brew install ffmpeg`, `winget install ffmpeg` or `sudo apt install ffmpeg`): offer that, or the carousel instead. Never install anything without the user's yes.
 
-For 3, run `python3 scripts/share.py "<work>/<Mode name>" --later` and tell them where each file is. The share page (`index.html`) works on its own and has the same buttons, so they can post or download from it any time.
+The script copies the caption (it ends with the guide link) to the clipboard, opens LinkedIn in the user's own browser and shows the file to attach. Relay its steps: click **Start a post**, paste the caption, add the video (or the PDF via + → Add a document, or the images), check the preview, press **Post**. If they're not logged in to LinkedIn or would rather post later, offer option 4.
 
-**You never press Post, never fill in LinkedIn for them, and never upload anything.** The user does the posting.
+For 4, run `python3 scripts/share.py "<work>/<Mode name>" --later` and tell them where each file is. The share page (`index.html`) works on its own and has the same buttons, so they can post or download from it any time.
+
+**You never press Post, never type into LinkedIn for them, and never upload anything.** The user does the posting.
 
 Then offer the other mode ("Want the Kalaai Mode version too?"). Running it again later picks up new activity.
 

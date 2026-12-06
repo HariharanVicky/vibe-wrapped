@@ -1,6 +1,6 @@
 {
   "name": "vibe-wrapped",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Vibe Wrapped: your year with Claude Code as a shareable slide carousel, in Vibe Mode (celebration) or Kalaai Mode (a gentle roast). Runs locally on your own Claude Code logs; nothing is uploaded. Not affiliated with or endorsed by Anthropic.",
   "author": {
     "name": "Hariharan",
@@ -15,6 +15,6 @@
     "roast"
   ],
   "repository": "https://github.com/HariharanVicky/vibe-wrapped",
-  "homepage": "https://github.com/HariharanVicky/vibe-wrapped",
+  "homepage": "https://hariharanvicky.github.io/vibe-wrapped/",
   "license": "MIT"
 }

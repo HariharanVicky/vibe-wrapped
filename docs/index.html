@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vibe Wrapped for Claude Code: your AI year as a LinkedIn carousel</title>
+<meta name="description" content="Your year with Claude Code as a designed carousel and video you can post on LinkedIn. Vibe Mode celebrates, Kalaai Mode roasts. Free, runs on your own machine.">
+<meta property="og:title" content="Vibe Wrapped for Claude Code">
+<meta property="og:description" content="Your AI year as a shareable carousel. Vibe Mode or Kalaai Mode. Free, runs on your machine.">
+<style>
+@font-face{font-family:'Unbounded';font-weight:100 900;font-display:swap;src:url(fonts/Unbounded.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:100 900;font-display:swap;src:url(fonts/Inter.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--lime:#C6F432;--pink:#FF6FD8;--cyan:#5CE1E6;--ink:#0f0f12;--card:#1b1b21;--mute:#a9a9b3}
+body{background:var(--ink);color:#fff;font:400 18px/1.6 Inter,system-ui,sans-serif}
+a{color:var(--lime)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+header{padding:28px 0}
+.logo{font:900 26px Unbounded,sans-serif;letter-spacing:-.02em}.logo span{color:var(--lime)}
+header .wrap{display:flex;justify-content:space-between;align-items:center}
+header nav a{color:#fff;text-decoration:none;margin-left:22px;font-weight:600;font-size:16px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:40px 0 70px}
+.hero h1{font:900 clamp(44px,6vw,78px)/1 Unbounded,sans-serif;letter-spacing:-.03em}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.hero p.lead{font-size:21px;color:#d6d6de;margin:26px 0 30px;max-width:560px}
+.pill{display:inline-block;font:700 13px Inter;letter-spacing:.08em;text-transform:uppercase;background:#26262e;border-radius:999px;padding:8px 14px;margin-bottom:22px;color:var(--cyan)}
+.btn{display:inline-block;font:700 17px Inter;border-radius:999px;padding:15px 26px;text-decoration:none;margin:0 10px 10px 0}
+.btn.main{background:var(--lime);color:#111}.btn.alt{background:#26262e;color:#fff}
+.demo{background:var(--card);border-radius:26px;padding:20px 20px 12px;text-align:center}
+.tabs{display:inline-flex;background:#0f0f12;border-radius:999px;padding:5px;margin-bottom:16px}
+.tabs button{font:700 15px Inter;border:0;background:none;color:var(--mute);padding:10px 18px;border-radius:999px;cursor:pointer}
+.tabs button.on{background:#fff;color:#111}
+.demo .frame{width:100%;max-width:540px;margin:0 auto;aspect-ratio:540/712;overflow:hidden}
+.demo iframe{border:0;width:540px;height:712px;transform-origin:0 0}
+.demo small{display:block;color:var(--mute);font-size:13px;margin-top:6px}
+section{padding:60px 0;border-top:1px solid #222}
+h2{font:800 clamp(30px,3.6vw,44px)/1.1 Unbounded,sans-serif;letter-spacing:-.02em;margin-bottom:26px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:var(--card);border-radius:20px;padding:26px}
+.card h3{font:800 20px Unbounded,sans-serif;margin-bottom:10px}
+.card p{color:#cfcfd8;font-size:16px}
+.steps{counter-reset:s;display:grid;gap:14px}
+.step{background:var(--card);border-radius:18px;padding:20px 24px 20px 74px;position:relative}
+.step:before{counter-increment:s;content:counter(s);position:absolute;left:22px;top:18px;width:36px;height:36px;border-radius:50%;background:var(--lime);color:#111;font:800 18px Unbounded;display:flex;align-items:center;justify-content:center}
+.step b{display:block;font-size:18px;margin-bottom:2px}
+.step span{color:#cfcfd8;font-size:16px}
+.code{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#000;border:1px solid #2a2a33;border-radius:14px;padding:14px 16px;margin:10px 0;font:600 16px ui-monospace,Menlo,monospace;overflow-x:auto}
+.code button{flex:none;font:700 13px Inter;border:0;border-radius:999px;padding:8px 14px;background:#26262e;color:#fff;cursor:pointer}
+.prompts li{list-style:none;background:var(--card);border-radius:14px;padding:14px 18px;margin-bottom:10px;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+ul.ticks li{list-style:none;padding-left:30px;position:relative;margin-bottom:10px;color:#d6d6de}
+ul.ticks li:before{content:"✓";position:absolute;left:0;color:var(--lime);font-weight:800}
+footer{padding:40px 0 60px;color:var(--mute);font-size:14px;border-top:1px solid #222}
+@media (max-width:860px){.hero,.two{grid-template-columns:1fr}.grid{grid-template-columns:1fr}header nav{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="logo"><span>VIBE</span> WRAPPED</div>
+<nav><a href="#how">How it works</a><a href="#install">Install</a><a href="#privacy">Privacy</a><a href="https://github.com/HariharanVicky/vibe-wrapped">GitHub</a></nav></div></header>
+
+<main class="wrap">
+<div class="hero">
+  <div>
+    <span class="pill">For Claude Code · free · open source</span>
+    <h1>Your AI year, <em>wrapped.</em></h1>
+    <p class="lead">Vibe Wrapped turns your year with Claude Code into a designed carousel and a short video you can post on LinkedIn. Claude works out what <i>you</i> used it for, coding, specs, planning, design, and builds your deck around it. Everything runs on your own machine.</p>
+    <a class="btn main" href="#install">Make yours in 2 commands</a><a class="btn alt" href="#how">See how it works</a>
+  </div>
+  <div class="demo">
+    <div class="tabs"><button class="on" data-d="vibe">Vibe Mode 🛠</button><button data-d="kalaai">Kalaai Mode 🔥</button></div>
+    <div class="frame" id="frame"><iframe id="demo" title="Example Vibe Wrapped carousel" src="demo/vibe/index.html?embed=1" loading="lazy"></iframe></div>
+    <small>An example made from made-up demo data. Swipe or use the arrows.</small>
+  </div>
+</div>
+</main>
+
+<section><div class="wrap">
+  <h2>Two moods</h2>
+  <div class="grid">
+    <div class="card"><h3>Vibe Mode 🛠</h3><p>Celebrate your year: what you used AI for, the job titles you gave Claude, your power hour, what you built, how you ask, your AI persona.</p></div>
+    <div class="card"><h3>Kalaai Mode 🔥</h3><p>Claude roasts your habits (<i>kalaai</i> is Tamil for teasing), gentle or spicy. Only your Claude habits, never anything personal.</p></div>
+    <div class="card"><h3>Built for you</h3><p>A developer's deck and a business analyst's deck look different. Claude suggests your profession and purposes; you confirm before any slide is made.</p></div>
+  </div>
+</div></section>
+
+<section id="install"><div class="wrap two">
+  <div>
+    <h2>Install</h2>
+    <p style="color:#cfcfd8">In Claude Code (terminal or the desktop app's Code tab), run:</p>
+    <div class="code"><span>/plugin marketplace add HariharanVicky/vibe-wrapped</span><button data-copy>Copy</button></div>
+    <div class="code"><span>/plugin install vibe-wrapped@vibe-wrapped</span><button data-copy>Copy</button></div>
+    <p style="color:#cfcfd8;margin-top:14px">Then start a new session.</p>
+  </div>
+  <div>
+    <h2>Then ask</h2>
+    <ul class="prompts">
+      <li>"Make my Vibe Wrapped"</li>
+      <li>"Roast my Claude Code year in Kalaai Mode"</li>
+      <li>"Show me a Vibe Wrapped demo with sample data"</li>
+    </ul>
+    <p style="color:#cfcfd8">Or type <code>/vibe-wrapped</code>.</p>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><b>Three quick questions</b><span>Vibe or Kalaai Mode, whether Claude may read your chat titles for deeper insights (never shown on a slide), and whether to hide project names.</span></div>
+    <div class="step"><b>Claude reads your year</b><span>From your local Claude Code logs it works out what you used it for and suggests your profession. "Does that sound like you?" You confirm or correct it.</span></div>
+    <div class="step"><b>Anything personal? It asks first</b><span>A home project, travel, health… nothing personal goes on a slide unless you say yes.</span></div>
+    <div class="step"><b>Your deck is designed</b><span>12–15 slides at LinkedIn's portrait size. Every number is measured by scripts, never made up, and checked before drawing.</span></div>
+    <div class="step"><b>Your caption, your tone</b><span>A ready LinkedIn caption, proud, funny or short, with a link so others can make their own.</span></div>
+    <div class="step"><b>Share</b><span>Post a <b style="display:inline">video</b> of your slides, a swipeable <b style="display:inline">carousel</b>, or the images. Claude copies the caption and opens LinkedIn; you click Start a post, add the file and press Post. Or save everything to post later.</span></div>
+  </div>
+</div></section>
+
+<section id="privacy"><div class="wrap two">
+  <div>
+    <h2>Private by default</h2>
+    <ul class="ticks">
+      <li>Runs on your computer. No server, no account, no analytics.</li>
+      <li>Reads metadata from your Claude Code logs: times, tools, file types, counts. Never your code, files or Claude's replies.</li>
+      <li>Chat titles and prompt patterns only if you opt in, and never on a slide.</li>
+      <li>Blocks names, emails, links and sensitive topics on every slide.</li>
+      <li>Working files are deleted at the end; only your slides stay.</li>
+      <li>Never posts for you. You press Post.</li>
+    </ul>
+    <p style="margin-top:12px"><a href="https://github.com/HariharanVicky/vibe-wrapped/blob/main/PRIVACY.md">Read the full privacy notes →</a></p>
+  </div>
+  <div>
+    <h2>You need</h2>
+    <ul class="ticks">
+      <li>Claude Code, with some history on your computer (or try the demo)</li>
+      <li>Python 3.9 or newer</li>
+      <li>Chrome, Edge or Chromium, for the images and PDF</li>
+      <li>ffmpeg, for the video (optional)</li>
+    </ul>
+    <p style="color:#cfcfd8;margin-top:12px">Tip: Claude Code keeps logs for 30 days by default. Add <code>"cleanupPeriodDays": 400</code> to <code>~/.claude/settings.json</code> so next year's Wrapped covers the whole year.</p>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <p>Made by <a href="https://github.com/HariharanVicky">Hariharan</a> · <a href="https://github.com/HariharanVicky/vibe-wrapped">Source on GitHub</a> · <a href="https://github.com/HariharanVicky/vibe-wrapped/issues">Questions and bugs</a> · MIT licence</p>
+  <p style="margin-top:8px">Vibe Wrapped is an independent project, not affiliated with, sponsored or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic.</p>
+</div></footer>
+
+<script>
+const frame = document.getElementById("frame"), demo = document.getElementById("demo");
+const fit = () => { const s = frame.clientWidth / 540; demo.style.transform = `scale(${s})`; frame.style.height = (712 * s) + "px"; };
+addEventListener("resize", fit); fit();
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  demo.src = `demo/${b.dataset.d}/index.html?embed=1`;
+});
+document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.textContent = "Copied"; }
+  catch (e) { b.textContent = "Select & copy"; }
+  setTimeout(() => b.textContent = "Copy", 1600);
+});
+</script>
+</body>
+</html>

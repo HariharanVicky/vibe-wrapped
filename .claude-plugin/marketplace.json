@@ -11,7 +11,7 @@
       "name": "vibe-wrapped",
       "source": "./",
       "description": "Your AI year with Claude Code as a shareable carousel. Vibe Mode or Kalaai Mode.",
-      "version": "0.2.0"
+      "version": "0.3.0"
     }
   ]
 }

@@ -42,7 +42,7 @@ You see the full preview before you post anything.
 
 ## Network
 
-The scripts make no network calls, and the slide fonts are bundled with the plugin. If you choose to post on LinkedIn (from Claude or the share page's button), LinkedIn's post box opens in your own browser; nothing is sent to it until you paste, attach and press Post yourself. The caption is put on your clipboard, never in a web address.
+The scripts make no network calls, and the slide fonts are bundled with the plugin. If you choose to post on LinkedIn (from Claude or the share page's button), LinkedIn opens in your own browser; nothing is sent to it until you start a post, paste, attach and press Post yourself. The video is made on your computer with ffmpeg. The caption is put on your clipboard, never in a web address.
 
 ## Contact
 
