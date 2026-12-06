@@ -290,6 +290,18 @@ class ReviewReadinessTests(unittest.TestCase):
         self.assertLessEqual(len(U["chapters"]), 4)
         self.assertLessEqual(len(U["roles"]), 5)
 
+    def test_no_network_calls(self):
+        tpl = open(os.path.join(ROOT, "skills", "vibe-wrapped", "templates", "slides.html")).read()
+        self.assertNotIn("http://", tpl)
+        self.assertNotIn("https://", tpl)
+        for f in os.listdir(SCRIPTS):
+            if f.endswith(".py"):
+                code = open(os.path.join(SCRIPTS, f)).read()
+                for mod in ("urllib", "http.client", "socket", "requests"):
+                    self.assertNotIn(f"import {mod}", code, f)
+        css = __import__("render").font_css()
+        self.assertEqual(css.count("@font-face"), 2)
+
     def test_skill_never_edits_settings(self):
         skill = open(os.path.join(ROOT, "skills", "vibe-wrapped", "SKILL.md")).read()
         self.assertIn("Don't edit the settings file", skill)

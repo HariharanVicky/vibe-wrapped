@@ -27,6 +27,23 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, "..", "templates", "slides.html")
+FONTS = os.path.join(HERE, "..", "templates", "fonts")
+# Bundled fonts (SIL Open Font License, see templates/fonts/OFL-*.txt), embedded in the page so the
+# slides need no network and the preview folder works on its own.
+FONT_FILES = {"Inter": "Inter.woff2", "Unbounded": "Unbounded.woff2"}
+
+
+def font_css():
+    import base64
+    rules = []
+    for family, name in FONT_FILES.items():
+        path = os.path.join(FONTS, name)
+        if not os.path.exists(path):
+            continue
+        data = base64.b64encode(open(path, "rb").read()).decode("ascii")
+        rules.append(f"@font-face{{font-family:'{family}';font-style:normal;font-weight:100 900;"
+                     f"font-display:block;src:url(data:font/woff2;base64,{data}) format('woff2')}}")
+    return "\n".join(rules)
 
 BROWSERS = {
     "Darwin": ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -102,7 +119,7 @@ def main(argv=None):
     # the page needs only the slides: Claude's read of the year (purposes, profession) stays out of it
     page_story = {k: v for k, v in story.items() if k != "understanding"}
     payload = json.dumps(page_story, ensure_ascii=False).replace("</", "<\\/")
-    html = html.replace("/*STORY_JSON*/null", payload)
+    html = html.replace("/*FONTS*/", font_css()).replace("/*STORY_JSON*/null", payload)
     index = os.path.join(out, "index.html")
     with open(index, "w", encoding="utf-8") as fh:
         fh.write(html)

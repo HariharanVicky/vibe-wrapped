@@ -43,7 +43,7 @@ You post it yourself: on LinkedIn, start a post → **+** / **More** → **Add a
 - **Shares with Claude, in your own session:** a per-chat summary (dates, hours, file types, program names, and titles if you opted in) so Claude can work out what each chat was for. This goes through your Claude Code session like anything else Claude reads. Vibe Wrapped has no server of its own and sends nothing anywhere else.
 - **Writes** working files to `~/Vibe Wrapped/<year>/` and **deletes them at the end**, keeping only your slides.
 - **Runs** the Chrome, Edge or Chromium already on your computer in the background (headless) to turn the slides into PNG images and a PDF. No browser? You still get `index.html`.
-- **Fonts:** the slides use Unbounded and Inter, loaded from Google Fonts when the slides are drawn; offline, system fonts are used. Only the font files are requested; nothing about you is sent.
+- **Works offline:** the slide fonts (Unbounded and Inter, SIL Open Font License) are bundled in `templates/fonts/`, so drawing the slides makes no network calls.
 - **Does not change** your Claude Code settings. Claude Code keeps logs for 30 days by default, so a first run may cover only the last month. To keep a full year for next time, add `"cleanupPeriodDays": 400` to `~/.claude/settings.json` yourself.
 
 ## Needs

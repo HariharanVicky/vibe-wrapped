@@ -42,7 +42,7 @@ You see the full preview before you post anything.
 
 ## Network
 
-The slide page loads two fonts (Unbounded, Inter) from Google Fonts while drawing; only the font files are requested. Nothing else goes over the network.
+None. The scripts make no network calls, and the slide fonts are bundled with the plugin.
 
 ## Contact
 
