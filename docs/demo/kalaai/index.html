@@ -397,26 +397,35 @@ function mountShare(){
   if (S.guide) document.getElementById("guide").innerHTML =
     `Want your own? <a href="https://${esc(S.guide)}/" target="_blank" rel="noopener">Make your Vibe Wrapped → ${esc(S.guide)}</a>`;
   const tip = t => document.getElementById("tip").textContent = t;
-  const copy = async ()=>{
-    try { await navigator.clipboard.writeText(cap); return true; }
-    catch(e){ const r=document.createRange(); const el=document.getElementById("captext"); if(!el) return false;
-      r.selectNodeContents(el); const s=getSelection(); s.removeAllRanges(); s.addRange(r); return document.execCommand("copy"); }
+  // Copy right inside the click (works on a local page without a permission prompt);
+  // the clipboard API is only a fallback, and nothing waits on it.
+  const copy = ()=>{
+    const el = document.getElementById("captext");
+    if (el) {
+      const r = document.createRange(); r.selectNodeContents(el);
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      let ok = false; try { ok = document.execCommand("copy"); } catch(e) {}
+      sel.removeAllRanges();
+      if (ok) return true;
+    }
+    try { navigator.clipboard.writeText(cap).catch(()=>{}); return true; } catch(e) { return false; }
   };
   const b = [];
-  b.push(`<button class="btn li" id="bpost">Open LinkedIn to post</button>`);
+  b.push(`<a class="btn li" id="bpost" href="https://www.linkedin.com/feed/" target="_blank" rel="noopener">Open LinkedIn to post</a>`);
   if (F.video) b.push(`<a class="btn" href="${encodeURI(F.video)}" download>Download video</a>`);
   if (F.pdf) b.push(`<a class="btn" href="${encodeURI(F.pdf)}" download>Download PDF carousel</a>`);
   if (F.zip) b.push(`<a class="btn" href="${encodeURI(F.zip)}" download>Download all images</a>`);
   b.push(`<button class="btn ghost" id="bcopy">Copy caption</button>`);
   document.getElementById("share").innerHTML = b.join("");
-  document.getElementById("bcopy").onclick = async ()=> tip(await copy() ? "Caption copied." : "Select the caption below and copy it.");
-  document.getElementById("bpost").onclick = async ()=>{
-    const ok = await copy();
-    window.open("https://www.linkedin.com/feed/", "_blank", "noopener");
-    tip((ok ? "Caption copied. " : "") + "On LinkedIn: click Start a post, paste the caption, then add "
-        + (F.video ? F.video + " (video)" : "") + (F.video && F.pdf ? ", or " : "") + (F.pdf ? F.pdf + " via + → Add a document (swipe carousel)" : "")
-        + ", and press Post.");
-  };
+  document.getElementById("bcopy").onclick = ()=> tip(copy() ? "Caption copied." : "Select the caption below and copy it.");
+  // A real link: the browser opens LinkedIn straight from the click (a script opening it after
+  // copying would be blocked as a pop-up). The caption is copied in the same click.
+  document.getElementById("bpost").addEventListener("click", ()=>{
+    const what = F.video ? `the video (${F.video})` : (F.zip ? "the slide images" : "your slides");
+    const ok = copy();
+    tip((ok ? "Caption copied. " : "Copy the caption below. ") +
+      `In the LinkedIn tab: click Start a post, paste the caption, add ${what}, and press Post.`);
+  });
 }
 </script>
 </body>
