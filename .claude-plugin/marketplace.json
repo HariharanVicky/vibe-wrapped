@@ -1,0 +1,17 @@
+{
+  "name": "vibe-wrapped",
+  "owner": {
+    "name": "Hariharan"
+  },
+  "metadata": {
+    "description": "Vibe Wrapped: your AI year with Claude Code as a shareable carousel, in Vibe Mode or Kalaai Mode."
+  },
+  "plugins": [
+    {
+      "name": "vibe-wrapped",
+      "source": "./",
+      "description": "Your AI year with Claude Code as a shareable carousel. Vibe Mode or Kalaai Mode.",
+      "version": "0.1.0"
+    }
+  ]
+}

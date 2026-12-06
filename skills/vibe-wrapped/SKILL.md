@@ -1,0 +1,99 @@
+---
+name: vibe-wrapped
+description: Make the user's "Vibe Wrapped", a year-in-review carousel of how they worked with Claude Code (inspired by year-end music recaps), in Vibe Mode (celebration) or Kalaai Mode (a roast), ready to post on LinkedIn. Use when the user asks for their Vibe Wrapped, their AI year in review, their Claude Code wrapped or recap, to roast their Claude usage, or runs /vibe-wrapped. Reads only the user's own local Claude Code logs; nothing is uploaded.
+---
+
+# Vibe Wrapped
+
+Turn the user's own Claude Code logs into a designed slide carousel (1080×1350 PNGs + one PDF) and a LinkedIn caption. Everything runs on their computer.
+
+Scripts live in `scripts/` next to this file. Run them with this skill's folder as the base path (use `python3`; on Windows use `py` or `python`). They need only Python 3.9+ and, for images and the PDF, Chrome, Edge or Chromium.
+
+## 1. Ask three quick questions
+
+Ask these together in one go (use the question tool if you have one), with these defaults:
+
+1. **Which mode?** **Vibe Mode** (celebrate your AI year, default) or **Kalaai Mode** 🔥 (Claude roasts your habits). If Kalaai Mode: gentle or **spicy** (default)?
+2. **Deeper personal insights?** (opt-in, default **no**). Explain: with this on, you (Claude, in this chat) read the short session titles Claude Code gave their chats, to understand what each one was for (coding, specs, planning, design, a home project…), and the scripts count prompting patterns such as their favourite opening word. Titles and prompt text are never shown on a slide or saved in the output. Without it, the purpose of each session is still worked out from file types and programs, just less precisely.
+3. **Hide project names?** (default **yes**). Hidden names never reach the slides.
+
+Use the current year unless the user names another period.
+
+## 2. Collect the facts
+
+Use a work folder `~/Vibe Wrapped/<year>/` (create it). Then:
+
+```bash
+python3 scripts/collect_facts.py --year <year> --out "<work>/facts.json" --signals "<work>/signals.json" [--prompt-style --titles] [--show-projects]
+```
+
+Add `--prompt-style --titles` only if they said yes to question 2, and `--show-projects` only if they said no to question 3.
+
+- If it reports no activity, tell the user there's no Claude Code activity for that period on this computer and stop.
+- Read `coverage` in facts.json. If `active_days` is under 7, say the deck will be short.
+- **Log retention:** Claude Code deletes logs after 30 days unless `cleanupPeriodDays` is set in `~/.claude/settings.json`. If it is missing or below 365, tell the user their recap only covers `first_day` to `last_day` for this reason, and **ask** whether to set `"cleanupPeriodDays": 400` so next year's Wrapped covers the whole year. Change the file only if they say yes, keeping every other setting.
+
+## 3. Understand what they used Claude for
+
+This is what makes each deck personal: a developer, a business analyst and a project manager should each get the cards they would be proud to share.
+
+Read `references/understanding.md`, then read `<work>/signals.json` (one line per session). Assign every session to a purpose, suggest a profession and name a persona, and write `<work>/understanding.json` as that guide describes. You only label and group; the scripts do all the counting.
+
+Then show the user what you understood:
+
+```bash
+python3 scripts/pick_insights.py "<work>/facts.json" --understanding "<work>/understanding.json" --signals "<work>/signals.json" --summary
+```
+
+Tell them in two or three lines: their suggested profession and why, and the top purposes with their shares. Ask "Does that sound like you?" If they correct you, update understanding.json and show the summary again.
+
+**Ask before sharing anything personal.** Personal purposes (`"personal": true`) are kept off the slides until the user says yes. For each one, ask separately, naming it: "I noticed some sessions on *Designing a home*. Would you mind sharing this on your slides?" Set `"share": true` only if they say yes; otherwise leave it out and its sessions count as "Other work". Do the same for any work purpose they might not want colleagues to see (for example job search or interview prep: mark it personal). The user can also keep any purpose off with `"share": false`. Never decide for them that something personal is fine to share.
+
+If the scripts report an error in understanding.json (for example a label with a number or a copied session title), fix the file and run again.
+
+## 4. Pick the insights
+
+```bash
+python3 scripts/pick_insights.py "<work>/facts.json" --mode vibe|kalaai [--spice gentle|spicy] --understanding "<work>/understanding.json" --signals "<work>/signals.json" --out "<work>/story-<mode>.json"
+```
+
+This chooses this user's most interesting slides for their profession, their purpose cards (marked "AI's read" on the slide), their persona and, in Kalaai Mode, their roast lines.
+
+## 5. Optional: polish the words
+
+You may rewrite the text fields of `story-<mode>.json` (`headline`, `headline2`, `line`, `line2`, `sub`, `quote`, `gentle`, `spicy`, `short`, `caption`) so they read fresh and personal. Rules:
+
+- **Use only numbers that are already in the story or facts.json.** Never add, round differently, or estimate a number. Never claim time or money saved.
+- Keep each line about as short as the original; the slides have fixed space.
+- Kalaai Mode roasts only the user's own Claude habits: no jokes about bodies, health, family, religion, caste, gender, colleagues, clients or employers, and no insults. Playful, never cruel. Gentle means friendly teasing.
+- Don't change `type`, `data`, `tiles` numbers, `allowed_numbers` or anything under `persona` except its `line`.
+- Never put a session title, a person's, client's or company's name on a slide or in the caption.
+
+Then always run the checker, and fix anything it lists before going on:
+
+```bash
+python3 scripts/check_copy.py "<work>/story-<mode>.json" --signals "<work>/signals.json"
+```
+
+## 6. Draw the slides
+
+```bash
+python3 scripts/render.py "<work>/story-<mode>.json" --out-dir "<work>/<Mode name>" --open
+```
+
+It prints JSON with the folder, the PNG list, the PDF and `caption.txt`, and opens the preview page. If no browser was found, say so and point them to `index.html` in that folder.
+
+## 7. Hand over
+
+Tell the user, briefly:
+
+- Their persona (from `story.persona.title`, or `roast_title` in Kalaai Mode) and two or three standout numbers.
+- Where the files are: the PDF carousel, the slide images, and the caption (show the caption text so they can copy it).
+- **To post on LinkedIn** (they post it themselves): Start a post → the **+** or **More** button → **Add a document** → upload the PDF → give it a title such as "My 2026 Vibe Wrapped" → paste the caption → Post. A single image works too: use `slide-01.png` or the summary slide.
+- Offer the other mode ("Want the Kalaai Mode version too?"). Running it again later picks up new activity.
+
+Never post, upload or send anything for the user, and don't open LinkedIn pages that take actions.
+
+## Privacy (tell the user if they ask)
+
+Only metadata is read by default: times, tool names, models, file types, line counts and similar. With the deeper-insights opt-in, session titles are read by Claude in this chat to understand the work, and prompt text is counted; neither is shown on a slide. No code, file contents or conversation text is stored or shown. Nothing leaves the computer; only the files the user chooses to post do. The dollar estimate is kept in facts.json under `private` and never put on a slide.

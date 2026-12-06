@@ -1,0 +1,17 @@
+{
+  "name": "vibe-wrapped",
+  "version": "0.1.0",
+  "description": "Vibe Wrapped for Claude Code: your AI year as a shareable carousel, in Vibe Mode or Kalaai Mode (roast). Runs locally on your own Claude Code logs.",
+  "author": {
+    "name": "Hariharan"
+  },
+  "keywords": [
+    "wrapped",
+    "year-in-review",
+    "linkedin",
+    "usage",
+    "roast"
+  ],
+  "repository": "https://github.com/Hariharan27/vibe-wrapped",
+  "homepage": "https://github.com/Hariharan27/vibe-wrapped"
+}
