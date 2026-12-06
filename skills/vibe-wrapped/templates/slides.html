@@ -37,6 +37,18 @@ body.single .frame .slide{transform:none}
 .carousel .frame .slide{transform:scale(.5)}
 .carousel .nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font:700 22px Inter;cursor:pointer}
 .carousel .prev{left:-58px}.carousel .next{right:-58px}
+.carousel .endcard{flex:0 0 auto;width:540px;height:675px;scroll-snap-align:center;background:#2A0E6B;color:#fff;padding:40px 34px;box-sizing:border-box;display:flex;flex-direction:column;font-family:Inter,sans-serif}
+.endcard .ek{font:600 13px Unbounded,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#C6F432}
+.endcard .eh{font:800 34px/1.08 Unbounded,sans-serif;margin-top:14px;letter-spacing:-.02em}
+.endcard .es{font:500 15px/1.4 Inter,sans-serif;opacity:.85;margin-top:10px}
+.endcard .dl{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.endcard .dl a,.endcard .dl button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;text-decoration:none;border:0;cursor:pointer;border-radius:16px;padding:14px 18px;background:#fff;color:#1A0B3D;font:700 16px Inter,sans-serif}
+.endcard .dl small{font:500 12.5px Inter,sans-serif;opacity:.7;display:block;margin-top:3px}
+.endcard .dl .li{background:#0A66C2;color:#fff}
+.endcard .dl .ghost{background:#3B1A86;color:#fff}
+.endcard .dl i{font-style:normal;font-size:20px}
+.endcard .eg{margin-top:auto;font:600 13px Inter,sans-serif;opacity:.8}
+.endcard .eg a{color:#C6F432;text-decoration:none}
 .count{text-align:center;font:600 15px Inter,sans-serif;color:#aaa;margin-top:12px}
 .guide{max-width:760px;margin:22px auto 0;padding:0 20px;text-align:center;font:600 16px Inter,sans-serif;color:#aaa}
 .guide a{color:#C6F432;font-weight:800;text-decoration:none}
@@ -78,7 +90,6 @@ body.print .frame .slide{transform:none}
 </head>
 <body>
 <header class="top"><div class="wm"><span>VIBE</span> WRAPPED</div><div class="sub" id="hsub"></div></header>
-<div class="share" id="share"></div>
 <div class="tip" id="tip"></div>
 <div class="carousel" id="car"><div class="track" id="track"></div>
   <button class="nav prev" id="prev" aria-label="Previous slide">‹</button><button class="nav next" id="next" aria-label="Next slide">›</button></div>
@@ -377,15 +388,30 @@ else {
 }
 
 /* ---------- share page ---------- */
+function endCard(F){
+  const row = (href, label, hint, cls="") => `<a class="${cls}" href="${encodeURI(href)}" download><span>${label}<small>${hint}</small></span><i>↓</i></a>`;
+  const rows = [];
+  if (F.video) rows.push(row(F.video, "Video", "The slides play one after another"));
+  if (F.pdf) rows.push(row(F.pdf, "PDF carousel", "Swipe left and right inside the post"));
+  if (F.zip) rows.push(row(F.zip, "All images (zip)", "A grid people tap to swipe"));
+  rows.push(`<button class="ghost" id="bcopy"><span>Copy caption<small>The post text, ready to paste</small></span><i>⧉</i></button>`);
+  rows.push(`<a class="li" id="bpost" href="https://www.linkedin.com/feed/" target="_blank" rel="noopener"><span>Open LinkedIn<small>Start a post, paste, add your file</small></span><i>→</i></a>`);
+  const guide = S.guide ? `<div class="eg">Want your own? <a href="https://${esc(S.guide)}/" target="_blank" rel="noopener">${esc(S.guide)}</a></div>` : "";
+  return `<div class="endcard"><div class="ek">That's a wrap</div><div class="eh">Take it with you.</div>
+    <div class="es">Pick how you want to post it. Nothing leaves your computer until you upload it.</div>
+    <div class="dl">${rows.join("")}</div>${guide}</div>`;
+}
 function mountShare(){
   const F = S.files || {}, cap = S.caption || "";
   const track = document.getElementById("track"), count = document.getElementById("count");
-  track.innerHTML = S.slides.map((s,i)=>`<div class="frame">${draw(s,i)}</div>`).join("");
+  const LAST = TOTAL; // the download card comes after the last slide
+  track.innerHTML = S.slides.map((s,i)=>`<div class="frame">${draw(s,i)}</div>`).join("") + endCard(F);
   const at = ()=> Math.round(track.scrollLeft / track.clientWidth);
-  const show = (i=at())=> count.textContent = `${i+1} / ${TOTAL}  ·  swipe or use the arrows, like on LinkedIn`;
+  const show = (i=at())=> count.textContent = i >= LAST ? "Download and post"
+    : `${i+1} / ${TOTAL}  ·  swipe or use the arrows · downloads after the last slide`;
   track.addEventListener("scroll", ()=> requestAnimationFrame(()=>show())); show();
   const go = d => {
-    const i = Math.max(0, Math.min(TOTAL-1, at()+d)), left = i*track.clientWidth;
+    const i = Math.max(0, Math.min(LAST, at()+d)), left = i*track.clientWidth;
     show(i); track.scrollTo({left, behavior:"smooth"});
     setTimeout(()=>{ if (Math.abs(track.scrollLeft-left) > 2) track.scrollLeft = left; }, 450);
   };
@@ -409,13 +435,6 @@ function mountShare(){
     }
     try { navigator.clipboard.writeText(cap).catch(()=>{}); return true; } catch(e) { return false; }
   };
-  const b = [];
-  b.push(`<a class="btn li" id="bpost" href="https://www.linkedin.com/feed/" target="_blank" rel="noopener">Open LinkedIn to post</a>`);
-  if (F.video) b.push(`<a class="btn" href="${encodeURI(F.video)}" download>Download video</a>`);
-  if (F.pdf) b.push(`<a class="btn" href="${encodeURI(F.pdf)}" download>Download PDF carousel</a>`);
-  if (F.zip) b.push(`<a class="btn" href="${encodeURI(F.zip)}" download>Download all images</a>`);
-  b.push(`<button class="btn ghost" id="bcopy">Copy caption</button>`);
-  document.getElementById("share").innerHTML = b.join("");
   document.getElementById("bcopy").onclick = ()=> tip(copy() ? "Caption copied." : "Select the caption below and copy it.");
   // A real link: the browser opens LinkedIn straight from the click (a script opening it after
   // copying would be blocked as a pop-up). The caption is copied in the same click.

@@ -30,20 +30,19 @@ Try one of these:
 2. "Roast my Claude Code year in Kalaai Mode"
 3. "Show me a Vibe Wrapped demo with sample data" (uses made-up logs; nothing of yours is read)
 
-Or type `/vibe-wrapped`. Claude asks three questions (mode; whether to allow deeper personal insights from session titles and prompting style; whether to hide project names), shows what it thinks you used Claude for, and asks before putting anything personal on a slide. It writes a LinkedIn caption with you (proud, funny, short or your own words), then gives you two choices:
+Or type `/vibe-wrapped`. Claude asks three questions (mode; whether to allow deeper personal insights from session titles and prompting style; whether to hide project names), shows what it thinks you used Claude for, and asks before putting anything personal on a slide. It writes a LinkedIn caption with you (proud, funny, short or your own words), then opens your deck.
 
-1. **Preview**: your deck opens in the browser as a swipeable carousel, with buttons to download the video, all images or the PDF, copy the caption, and a link to this guide. Post it yourself whenever you like.
-2. **Share**: Claude posts it on LinkedIn for you, as a **video** (your slides swiping one after another, ending with a link where others can make their own) or as **images** people swipe through. With Claude in Chrome, Claude starts the post in your browser, adds the caption and the file, shows you the finished post and asks **"Post this now?"**. Nothing is published until you say yes. Without browser control, it copies the caption, opens LinkedIn and shows the file so you can post it. The video needs [ffmpeg](https://ffmpeg.org).
+Your deck opens in the browser as a swipeable carousel. After the last slide comes a download card: the video, the PDF carousel, all images, Copy caption and Open LinkedIn. Post it yourself whenever you like.
 
 Everything is in `~/Vibe Wrapped/<year>/<Mode>/`:
 
-- `index.html`: the **share page**, with your slides as a swipeable carousel, the caption, and buttons to post on LinkedIn, download the video, PDF or all images, and copy the caption
+- `index.html`: the **share page**, with your slides as a swipeable carousel, the caption, ending on a download card for the video, PDF or all images, Copy caption and Open LinkedIn
 - `vibe-wrapped-<mode>-mode.mp4`: the video (made when you preview or share, if ffmpeg is installed)
 - `vibe-wrapped-<mode>-mode.pdf`: the carousel, for a LinkedIn document post
 - `slide-01.png` …: each slide at 1080×1350, and all of them in `vibe-wrapped-<mode>-mode-images.zip`
 - `caption.txt`: the caption
 
-Nothing goes to LinkedIn unless you choose Share, and nothing is published until you say yes to the finished post.
+Nothing goes to LinkedIn: you download the files and post them yourself.
 
 ## What it reads, and what it does
 

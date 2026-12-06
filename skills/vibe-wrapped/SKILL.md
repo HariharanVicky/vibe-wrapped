@@ -1,6 +1,6 @@
 ---
 name: vibe-wrapped
-description: Make the user's "Vibe Wrapped", a year-in-review carousel of how they worked with Claude Code (inspired by year-end music recaps), in Vibe Mode (celebration) or Kalaai Mode (a roast), ready to post on LinkedIn. Use when the user asks for their Vibe Wrapped, their AI year in review, their Claude Code wrapped or recap, to roast their Claude usage, or runs /vibe-wrapped. Reads the user's own local Claude Code logs (metadata by default), has no server of its own, and posts to LinkedIn only if the user chooses Share and approves the finished post; it can also run on made-up sample data.
+description: Make the user's "Vibe Wrapped", a year-in-review carousel of how they worked with Claude Code (inspired by year-end music recaps), in Vibe Mode (celebration) or Kalaai Mode (a roast), ready to post on LinkedIn. Use when the user asks for their Vibe Wrapped, their AI year in review, their Claude Code wrapped or recap, to roast their Claude usage, or runs /vibe-wrapped. Reads the user's own local Claude Code logs (metadata by default), has no server of its own, and the user posts it to LinkedIn themselves from the preview page; it can also run on made-up sample data.
 ---
 
 # Vibe Wrapped
@@ -91,50 +91,17 @@ python3 scripts/check_copy.py "<work>/story-<mode>.json" --signals "<work>/signa
 python3 scripts/render.py "<work>/story-<mode>.json" --out-dir "<work>/<Mode name>"
 ```
 
-It prints JSON with the folder, the PNG list, the PDF, the images zip and `caption.txt`, and writes the **share page** (`index.html`, opened in step 7): the slides as a swipeable carousel like a LinkedIn post, the caption, and buttons to post on LinkedIn, download the PDF or all images, and copy the caption. If no browser was found, say so: only `index.html` was made, without images or PDF.
+It prints JSON with the folder, the PNG list, the PDF, the images zip and `caption.txt`, and writes the **share page** (`index.html`, opened in step 7): the slides as a swipeable carousel like a LinkedIn post, ending on a download card (video, PDF, all images, copy caption, open LinkedIn), and the caption. If no browser was found, say so: only `index.html` was made, without images or PDF.
 
-## 7. Preview or Share
+## 7. Preview
 
-Tell the user their persona (from `story.persona.title`, or `roast_title` in Kalaai Mode) and two or three standout numbers. Then ask one question with two choices (use the question tool if you have one):
-
-1. **Preview**: open the deck in the browser to look through and post yourself later.
-2. **Share**: Claude posts it on LinkedIn for you, as a **video** (default) or as **images** people swipe through, with the caption and the link where others can make their own. You see the finished post and say yes before anything is published.
-
-### Preview
+Tell the user their persona (from `story.persona.title`, or `roast_title` in Kalaai Mode) and two or three standout numbers. Then open the deck:
 
 ```bash
 python3 scripts/share.py "<work>/<Mode name>" --preview
 ```
 
-It makes the video too (if ffmpeg is installed) and opens the share page: the slides as a swipeable carousel, buttons to download the video, all images (zip) or the PDF, copy the caption, open LinkedIn, and a link to the user guide. Tell them where the folder is.
-
-### Share
-
-Ask: **video** (recommended: the slides swipe in one after another and end on "Make your own") or **images** (all slides in one post; LinkedIn shows a grid that opens into a swipe viewer). If they ask for in-feed swipe arrows, use **carousel** (the PDF as a document post). Then:
-
-```bash
-python3 scripts/share.py "<work>/<Mode name>" --prepare video|images|carousel
-```
-
-It prints JSON: `caption`, `files` (absolute paths to attach) and `linkedin`. For `video` it makes the video first; it needs **ffmpeg**, and if it's missing it says how to install it (`brew install ffmpeg`, `winget install ffmpeg`, `sudo apt install ffmpeg`): offer that (install only with the user's yes) or images instead.
-
-**If you can control the user's own browser and attach files** (for example Claude in Chrome), post it for them:
-
-1. Open `linkedin` in a new tab. If LinkedIn asks to sign in, ask the user to sign in themselves in that tab, then continue. Never type a password.
-2. Click **Start a post**. Type the `caption` exactly as it is (it's already checked).
-3. Attach the file(s): for video use the video / media button; for images select all slide images; for carousel use + / More → Add a document, title "My <year> Vibe Wrapped". Wait for the upload to finish.
-4. Take a screenshot of the finished post and show it to the user with the caption. Ask: **"Post this to your LinkedIn now?"**
-5. Press **Post** only if the user clearly says yes to that question, in this conversation. If they want changes, make them and ask again. If they say no, close the post box without posting and offer Preview instead.
-
-Only ever act in LinkedIn's post box: don't like, comment, message, follow, change settings or touch anything else on their account. If anything on the page doesn't match these steps, stop and fall back below rather than guessing.
-
-**Fallback** (no browser control, not logged in, or something fails):
-
-```bash
-python3 scripts/share.py "<work>/<Mode name>" --manual video|images|carousel
-```
-
-It copies the caption, opens LinkedIn in their browser and shows the file. Relay its steps: Start a post, paste, add the file, press Post.
+It makes the video too (if ffmpeg is installed; if not, say the video needs it: `brew install ffmpeg`, `winget install ffmpeg` or `sudo apt install ffmpeg`, and install it only with the user's yes) and opens the share page in their browser. They swipe through the slides; after the last slide comes a **download card** with the video, the PDF carousel (swipe arrows inside a LinkedIn post), all images (zip), Copy caption and Open LinkedIn. Tell them where the folder is and that they post it themselves from there.
 
 Then offer the other mode ("Want the Kalaai Mode version too?"). Running it again later picks up new activity.
 
@@ -152,4 +119,4 @@ Never post, upload or send anything for the user, and don't open LinkedIn pages 
 
 ## Privacy (tell the user if they ask)
 
-Only metadata is read by default: times, tool names, models, file types, line counts and similar. With the deeper-insights opt-in, session titles are read by Claude in this chat to understand the work, and prompt text is counted; neither is shown on a slide. No code, file contents or replies are read. You (Claude) see a per-chat summary in this session, the same way you see anything in a conversation; the plugin makes no network calls (fonts are bundled). It goes to LinkedIn only when the user chooses Share, in their own browser, and posts only after their yes. Working files are deleted at the end (step 8); only the slides stay. Full details: PRIVACY.md in the plugin folder. The dollar estimate is kept in facts.json under `private` and never put on a slide.
+Only metadata is read by default: times, tool names, models, file types, line counts and similar. With the deeper-insights opt-in, session titles are read by Claude in this chat to understand the work, and prompt text is counted; neither is shown on a slide. No code, file contents or replies are read. You (Claude) see a per-chat summary in this session, the same way you see anything in a conversation; the plugin makes no network calls (fonts are bundled). Nothing goes to LinkedIn: the user downloads the files from the preview page and posts them themselves. Working files are deleted at the end (step 8); only the slides stay. Full details: PRIVACY.md in the plugin folder. The dollar estimate is kept in facts.json under `private` and never put on a slide.
