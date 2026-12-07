@@ -298,7 +298,7 @@ class ReviewReadinessTests(unittest.TestCase):
         self.assertEqual(set(re.findall(r"https://[^\"'`\s)$]+", tpl)) - {"https://"}, {"https://www.linkedin.com/feed/"})
         self.assertIn("https://${esc(S.guide)}/", tpl)  # the guide link, from pick_insights.GUIDE_URL
         share = open(os.path.join(SCRIPTS, "share.py")).read()
-        self.assertEqual(set(re.findall(r"https://[^\"'`\s)]+", share)), {"https://www.linkedin.com/feed/"})
+        self.assertEqual(set(re.findall(r"https://[^\"'`\s)]+", share)), set())  # opens only the local page
         for f in os.listdir(SCRIPTS):
             if f.endswith(".py"):
                 code = open(os.path.join(SCRIPTS, f)).read()
@@ -324,11 +324,11 @@ class ReviewReadinessTests(unittest.TestCase):
                                    "--no-images"], stdout=subprocess.DEVNULL)
             html = open(os.path.join(out, "index.html")).read()
             self.assertIn('"files": {}', html)  # no PDF or zip made, so no download buttons
+            self.assertIn('Needs Google Chrome', html)  # the card says what is missing and why
             self.assertIn('"guide": "hariharanvicky.github.io/vibe-wrapped"', html)
-            for fmt in ("carousel", "images"):
-                r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "share.py"), out, "--prepare", fmt],
-                                   capture_output=True, text=True)
-                self.assertEqual(r.returncode, 1, fmt)  # nothing to attach: says so, opens nothing
+            r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "share.py"), out, "--prepare", "video"],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 2)  # posting options are gone: Claude never posts
         finally:
             shutil.rmtree(work, ignore_errors=True)
 
