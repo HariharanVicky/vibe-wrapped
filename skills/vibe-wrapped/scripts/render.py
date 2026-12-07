@@ -2,12 +2,14 @@
 """Step 4 of Vibe Wrapped: draw story.json as slides, PNG images and a PDF carousel.
 
 Writes into --out-dir:
-  index.html            the share page: a swipeable carousel of the slides, the caption,
-                        and buttons to post on LinkedIn, download the PDF or images, copy the caption
+  index.html            the share page: a swipeable carousel of the slides, ending on a download
+                        card (video, PDF, images, copy caption, open LinkedIn); anything that could
+                        not be made shows there greyed out, with what to install
   slide-01.png ...      one 1080x1350 image per slide (LinkedIn portrait size)
   vibe-wrapped-<mode>-mode.pdf         all slides in one PDF: posted as a LinkedIn document it
                                        shows as a swipeable carousel in the feed
   vibe-wrapped-<mode>-mode-images.zip  all slide images in one file
+  vibe-wrapped-<mode>-mode.mp4         the slides as a short video (only if ffmpeg is installed)
   caption.txt           the LinkedIn caption
 
 Images and the PDF are made with the Chrome, Edge or Chromium already on the
@@ -27,6 +29,9 @@ import subprocess
 import sys
 import tempfile
 import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import video as video_mod  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, "..", "templates", "slides.html")
@@ -124,9 +129,9 @@ def main(argv=None):
     fonts = font_css()
     index = os.path.join(out, "index.html")
 
-    def write_page(files):
-        """files: the downloads that exist next to the page, for its share buttons."""
-        payload = json.dumps(dict(page_story, files=files), ensure_ascii=False).replace("</", "<\\/")
+    def write_page(files, needs=None):
+        """files: the downloads that exist next to the page; needs: why the others are missing."""
+        payload = json.dumps(dict(page_story, files=files, needs=needs or {}), ensure_ascii=False).replace("</", "<\\/")
         with open(index, "w", encoding="utf-8") as fh:
             fh.write(html.replace("/*FONTS*/", fonts).replace("/*STORY_JSON*/null", payload))
 
@@ -162,23 +167,43 @@ def main(argv=None):
         with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_STORED) as z:
             for png in made:
                 z.write(png, os.path.basename(png))
-    files = {}
+    files, needs = {}, {}
     video = os.path.join(out, f"vibe-wrapped-{story['mode']}-mode.mp4")
     if os.path.exists(video) and made:
-        os.remove(video)  # slides changed: the video is made again by share.py / video.py
+        os.remove(video)  # slides changed: make the video again
     if pdf:
         files["pdf"] = os.path.basename(pdf)
     if made:
         files["zip"] = os.path.basename(zip_path)
-    write_page(files)
+    browser_hint = "Needs Google Chrome, Microsoft Edge or Chromium installed"
+    if not made:
+        needs["zip"] = needs["video"] = browser_hint
+    if not pdf:
+        needs["pdf"] = browser_hint
+    video_msg = ""
+    if made:
+        vid, video_msg = video_mod.make(out)
+        if vid:
+            files["video"] = os.path.basename(vid)
+        elif "not installed" in video_msg:
+            needs["video"] = f"Needs ffmpeg: {video_mod.install_hint()}"
+        else:
+            needs["video"] = "The video could not be made"
+    write_page(files, needs)
 
     result = {"folder": out, "preview": index, "images": made, "pdf": pdf,
               "images_zip": zip_path if made else None,
-              "caption": os.path.join(out, "caption.txt"), "browser": browser}
+              "video": os.path.join(out, files["video"]) if "video" in files else None,
+              "caption": os.path.join(out, "caption.txt"), "browser": browser,
+              "missing": needs}
     print(json.dumps(result, indent=2))
     if not browser and not a.no_images:
         print("No Chrome, Edge or Chromium found: open index.html to see the slides.", file=sys.stderr)
-    elif browser and len(made) < n:
+    if needs.get("video", "").startswith("Needs ffmpeg"):
+        print(f"No video: ffmpeg is not installed. Install it with: {video_mod.install_hint()}", file=sys.stderr)
+    elif video_msg and "video" not in files and made:
+        print(video_msg, file=sys.stderr)
+    if browser and len(made) < n:
         print(f"Only {len(made)} of {n} images were made.", file=sys.stderr)
     if a.open:
         open_file(index)

@@ -72,6 +72,7 @@ def add_video_to_page(folder, video):
         return
     story = json.loads(m.group(1).replace("<\\/", "</"))
     story.setdefault("files", {})["video"] = os.path.basename(video)
+    story.get("needs", {}).pop("video", None)
     payload = json.dumps(story, ensure_ascii=False).replace("</", "<\\/")
     open(page, "w", encoding="utf-8").write(html[:m.start(1)] + payload + html[m.end(1):])
 

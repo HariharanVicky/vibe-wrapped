@@ -91,7 +91,13 @@ python3 scripts/check_copy.py "<work>/story-<mode>.json" --signals "<work>/signa
 python3 scripts/render.py "<work>/story-<mode>.json" --out-dir "<work>/<Mode name>"
 ```
 
-It prints JSON with the folder, the PNG list, the PDF, the images zip and `caption.txt`, and writes the **share page** (`index.html`, opened in step 7): the slides as a swipeable carousel like a LinkedIn post, ending on a download card (video, PDF, all images, copy caption, open LinkedIn), and the caption. If no browser was found, say so: only `index.html` was made, without images or PDF.
+It prints JSON with the folder, the PNG list, the PDF, the images zip, the video and `caption.txt`, and writes the **share page** (`index.html`, opened in step 7): the slides as a swipeable carousel like a LinkedIn post, ending on a download card (video, PDF, all images, copy caption, open LinkedIn), and the caption.
+
+**Check `missing` in that JSON before going on.** It names each download that could not be made and why; the download card shows those greyed out with the same reason. Tell the user plainly, for example:
+- `video` "Needs ffmpeg": the video needs ffmpeg (`brew install ffmpeg` on Mac, `winget install ffmpeg` on Windows, `sudo apt install ffmpeg` on Linux). Offer to install it; only with the user's yes, then run step 6 again.
+- `zip` / `pdf` "Needs Google Chrome, Microsoft Edge or Chromium": no supported browser was found, so there are no images, PDF or video. Ask them to install Chrome or Edge (or set `VIBE_WRAPPED_BROWSER` to its path) and run step 6 again.
+
+If `missing` is empty, all downloads are there.
 
 ## 7. Preview
 
@@ -101,7 +107,7 @@ Tell the user their persona (from `story.persona.title`, or `roast_title` in Kal
 python3 scripts/share.py "<work>/<Mode name>" --preview
 ```
 
-It makes the video too (if ffmpeg is installed; if not, say the video needs it: `brew install ffmpeg`, `winget install ffmpeg` or `sudo apt install ffmpeg`, and install it only with the user's yes) and opens the share page in their browser. They swipe through the slides; after the last slide comes a **download card** with the video, the PDF carousel (swipe arrows inside a LinkedIn post), all images (zip), Copy caption and Open LinkedIn. Tell them where the folder is and that they post it themselves from there.
+It opens the share page in their browser (and makes the video if it is still missing and ffmpeg is installed). They swipe through the slides; after the last slide comes a **download card** with the video, the PDF carousel (swipe arrows inside a LinkedIn post), all images (zip), Copy caption and Open LinkedIn. Tell them where the folder is and that they post it themselves from there.
 
 Then offer the other mode ("Want the Kalaai Mode version too?"). Running it again later picks up new activity.
 

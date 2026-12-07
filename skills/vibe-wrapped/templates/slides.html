@@ -44,6 +44,8 @@ body.single .frame .slide{transform:none}
 .endcard .dl{display:flex;flex-direction:column;gap:10px;margin-top:22px}
 .endcard .dl a,.endcard .dl button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;text-decoration:none;border:0;cursor:pointer;border-radius:16px;padding:14px 18px;background:#fff;color:#1A0B3D;font:700 16px Inter,sans-serif}
 .endcard .dl small{font:500 12.5px Inter,sans-serif;opacity:.7;display:block;margin-top:3px}
+.endcard .dl .off{display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:16px;padding:14px 18px;background:transparent;border:1.5px dashed rgba(255,255,255,.35);color:rgba(255,255,255,.75);font:700 16px Inter,sans-serif}
+.endcard .dl .off small{opacity:.9;font-family:Inter,sans-serif}
 .endcard .dl .li{background:#0A66C2;color:#fff}
 .endcard .dl .ghost{background:#3B1A86;color:#fff}
 .endcard .dl i{font-style:normal;font-size:20px}
@@ -390,10 +392,13 @@ else {
 /* ---------- share page ---------- */
 function endCard(F){
   const row = (href, label, hint, cls="") => `<a class="${cls}" href="${encodeURI(href)}" download><span>${label}<small>${hint}</small></span><i>↓</i></a>`;
-  const rows = [];
-  if (F.video) rows.push(row(F.video, "Video", "The slides play one after another"));
-  if (F.pdf) rows.push(row(F.pdf, "PDF carousel", "Swipe left and right inside the post"));
-  if (F.zip) rows.push(row(F.zip, "All images (zip)", "A grid people tap to swipe"));
+  const N = S.needs || {}, rows = [];
+  const off = (label, why) => `<div class="off"><span>${label}<small>${esc(why)}</small></span><i>–</i></div>`;
+  const item = (key, label, hint) => F[key] ? rows.push(row(F[key], label, hint))
+    : N[key] ? rows.push(off(label, N[key])) : null;
+  item("video", "Video", "The slides play one after another");
+  item("pdf", "PDF carousel", "Swipe left and right inside the post");
+  item("zip", "All images (zip)", "A grid people tap to swipe");
   rows.push(`<button class="ghost" id="bcopy"><span>Copy caption<small>The post text, ready to paste</small></span><i>⧉</i></button>`);
   rows.push(`<a class="li" id="bpost" href="https://www.linkedin.com/feed/" target="_blank" rel="noopener"><span>Open LinkedIn<small>Start a post, paste, add your file</small></span><i>→</i></a>`);
   const guide = S.guide ? `<div class="eg">Want your own? <a href="https://${esc(S.guide)}/" target="_blank" rel="noopener">${esc(S.guide)}</a></div>` : "";

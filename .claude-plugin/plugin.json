@@ -1,7 +1,7 @@
 {
   "name": "vibe-wrapped",
-  "version": "0.1.0",
-  "description": "Vibe Wrapped: your year with Claude Code as a shareable slide carousel and video, in Vibe Mode (celebration) or Kalaai Mode (a gentle roast). Runs locally on your own Claude Code logs; posts to LinkedIn only when you choose Share and approve the post. Not affiliated with or endorsed by Anthropic.",
+  "version": "0.2.0",
+  "description": "Vibe Wrapped: your year with Claude Code as a shareable slide carousel and video, in Vibe Mode (celebration) or Kalaai Mode (a gentle roast). Runs locally on your own Claude Code logs; you download the video, PDF or images and post them yourself. Not affiliated with or endorsed by Anthropic.",
   "author": {
     "name": "Hariharan",
     "url": "https://github.com/HariharanVicky"
