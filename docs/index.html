@@ -50,13 +50,28 @@ h2{font:800 clamp(30px,3.6vw,44px)/1.1 Unbounded,sans-serif;letter-spacing:-.02e
 .two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
 ul.ticks li{list-style:none;padding-left:30px;position:relative;margin-bottom:10px;color:#d6d6de}
 ul.ticks li:before{content:"✓";position:absolute;left:0;color:var(--lime);font-weight:800}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.get{border-radius:20px;padding:22px;color:#111}
+.get h3{font:800 19px Unbounded,sans-serif;margin-bottom:8px}
+.get p{font-size:15.5px;line-height:1.5}
+.get .best{display:block;margin-top:10px;font-weight:700;font-size:14px}
+.g1{background:var(--lime)}.g2{background:var(--cyan)}.g3{background:var(--pink)}.g4{background:#FFD84D}
+.note{color:#cfcfd8;font-size:16px;margin-top:18px}
+.yearbox{background:#2A0E6B;border-radius:24px;padding:30px;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}
+.yearbox p{color:#e4ddfb;font-size:16.5px;margin-bottom:10px}
+.yearbox h2{margin-bottom:14px}
+.faq details{background:var(--card);border-radius:16px;padding:16px 20px;margin-bottom:10px}
+.faq summary{cursor:pointer;font-weight:700;font-size:17px}
+.faq details p{color:#cfcfd8;font-size:16px;margin-top:10px}
+.faq code{overflow-wrap:anywhere}
 footer{padding:40px 0 60px;color:var(--mute);font-size:14px;border-top:1px solid #222}
-@media (max-width:860px){.hero,.two{grid-template-columns:1fr}.grid{grid-template-columns:1fr}header nav{display:none}}
+@media (max-width:860px){.hero,.two,.yearbox{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.grid4{grid-template-columns:1fr 1fr}header nav{display:none}}
+@media (max-width:520px){.grid4{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header><div class="wrap"><div class="logo"><span>VIBE</span> WRAPPED</div>
-<nav><a href="#how">How it works</a><a href="#install">Install</a><a href="#privacy">Privacy</a><a href="https://github.com/HariharanVicky/vibe-wrapped">GitHub</a></nav></div></header>
+<nav><a href="#how">How it works</a><a href="#install">Install</a><a href="#privacy">Privacy</a><a href="#help">Help</a><a href="https://github.com/HariharanVicky/vibe-wrapped">GitHub</a></nav></div></header>
 
 <main class="wrap">
 <div class="hero">
@@ -94,6 +109,9 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14px;border-top:1px solid
     <div class="code"><span>claude plugin marketplace update vibe-wrapped</span><button data-copy>Copy</button></div>
     <div class="code"><span>claude plugin update vibe-wrapped@vibe-wrapped</span><button data-copy>Copy</button></div>
     <p style="color:#cfcfd8;margin-top:14px">Says it's already up to date? Run <code>claude plugin uninstall vibe-wrapped@vibe-wrapped</code>, then the install command again. Start a new session after updating.</p>
+    <h3 style="margin-top:26px">Remove</h3>
+    <div class="code"><span>claude plugin uninstall vibe-wrapped@vibe-wrapped</span><button data-copy>Copy</button></div>
+    <div class="code"><span>claude plugin marketplace remove vibe-wrapped</span><button data-copy>Copy</button></div>
   </div>
   <div>
     <h2>Then ask</h2>
@@ -112,10 +130,21 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14px;border-top:1px solid
     <div class="step"><b>Three quick questions</b><span>Vibe or Kalaai Mode, whether Claude may read your chat titles for deeper insights (never shown on a slide), and whether to hide project names.</span></div>
     <div class="step"><b>Claude reads your year</b><span>From your local Claude Code logs it works out what you used it for and suggests your profession. "Does that sound like you?" You confirm or correct it.</span></div>
     <div class="step"><b>Anything personal? It asks first</b><span>A home project, travel, health… nothing personal goes on a slide unless you say yes.</span></div>
-    <div class="step"><b>Your deck is designed</b><span>12–15 slides at LinkedIn's portrait size. Every number is measured by scripts, never made up, and checked before drawing.</span></div>
+    <div class="step"><b>Your deck is designed</b><span>12–15 slides at LinkedIn's portrait size. Every number is measured by scripts from your logs, and a checker blocks any number it can't trace back to them. Cards where Claude judged what your work was for carry an "AI's read" tag, so readers know which parts are Claude's view.</span></div>
     <div class="step"><b>Your caption, your tone</b><span>A ready LinkedIn caption, proud, funny or short, with a link so others can make their own.</span></div>
     <div class="step"><b>Preview, then post it yourself</b><span>Your deck opens in the browser as a swipeable carousel. After the last slide, download the video, the PDF carousel or all images, copy the caption and open LinkedIn.</span></div>
   </div>
+</div></section>
+
+<section id="get"><div class="wrap">
+  <h2>What you get</h2>
+  <div class="grid4">
+    <div class="get g1"><h3>Video</h3><p>The slides swipe in one after another, ending on "make your own".</p><span class="best">Best for: a post that plays in the feed</span></div>
+    <div class="get g2"><h3>PDF carousel</h3><p>All slides in one PDF, posted as a LinkedIn document.</p><span class="best">Best for: swiping sideways inside the post</span></div>
+    <div class="get g3"><h3>All images</h3><p>Every slide as a 1080×1350 PNG, in one zip.</p><span class="best">Best for: an image post, or reuse elsewhere</span></div>
+    <div class="get g4"><h3>Caption</h3><p>A hook, your measured numbers, a question and hashtags, in the tone you pick.</p><span class="best">Best for: pasting into the post</span></div>
+  </div>
+  <p class="note">All four are on a download card after the last slide of your preview. If something couldn't be made, the card shows it greyed out and says what to install.</p>
 </div></section>
 
 <section id="privacy"><div class="wrap two">
@@ -139,8 +168,30 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14px;border-top:1px solid
       <li>Chrome, Edge or Chromium, for the images and PDF</li>
       <li>ffmpeg, for the video (optional)</li>
     </ul>
-    <p style="color:#cfcfd8;margin-top:12px">Tip: Claude Code keeps logs for 30 days by default. Add <code>"cleanupPeriodDays": 400</code> to <code>~/.claude/settings.json</code> so next year's Wrapped covers the whole year.</p>
   </div>
+</div></section>
+
+<section id="year"><div class="wrap">
+  <div class="yearbox">
+    <div>
+      <h2>Cover your whole year</h2>
+      <p>Claude Code deletes chat logs after 30 days by default, so your first Vibe Wrapped usually covers only the last few weeks. Logs that are already deleted can't be recovered.</p>
+      <p>To keep a full year from now on, add this line to <code>~/.claude/settings.json</code>. If the file already has settings, put it inside the existing <code>{ }</code>, with a comma after the line before it.</p>
+    </div>
+    <div>
+      <div class="code"><span>"cleanupPeriodDays": 400</span><button data-copy>Copy</button></div>
+      <p style="margin-top:12px">Next year's Wrapped then covers the whole year.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="help"><div class="wrap faq">
+  <h2>If something looks off</h2>
+  <details><summary>My deck only covers a few weeks, not the whole year</summary><p>Claude Code had already deleted your older logs (it keeps 30 days by default). See <a href="#year">Cover your whole year</a> so next year's deck covers all twelve months.</p></details>
+  <details><summary>"claude plugin update" says it's already at the latest version</summary><p>Run <code>claude plugin marketplace update vibe-wrapped</code> first. If it still says that, uninstall and install again: <code>claude plugin uninstall vibe-wrapped@vibe-wrapped</code>, then <code>claude plugin install vibe-wrapped@vibe-wrapped</code>. Start a new session afterwards.</p></details>
+  <details><summary>There's no video on the download card</summary><p>The video needs ffmpeg. Install it with <code>brew install ffmpeg</code> (Mac), <code>winget install ffmpeg</code> (Windows) or <code>sudo apt install ffmpeg</code> (Linux), then ask Claude to make your Vibe Wrapped again.</p></details>
+  <details><summary>There are no images or PDF</summary><p>Images, the PDF and the video are drawn with Chrome, Edge or Chromium. Install one of them, or point Vibe Wrapped at yours with the <code>VIBE_WRAPPED_BROWSER</code> environment variable, then run it again.</p></details>
+  <details><summary>Something else</summary><p>Open an issue on <a href="https://github.com/HariharanVicky/vibe-wrapped/issues">GitHub</a> with what you ran and what you saw. Please don't paste your logs or session titles.</p></details>
 </div></section>
 
 <footer><div class="wrap">
