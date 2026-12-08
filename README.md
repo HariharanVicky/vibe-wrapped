@@ -2,6 +2,8 @@
 
 Your year with Claude Code as a designed slide carousel you can post on LinkedIn. Inspired by year-end recaps.
 
+> *Spotify Wrapped shows your year in music. I vibe-coded with Claude Code all year, so I wanted my year wrapped too. That's Vibe Wrapped.*
+
 - **Vibe Mode** 🛠: celebrate your year: what you used AI for, Claude's job titles, your rhythm, what you built, how you ask
 - **Kalaai Mode** 🔥: Claude gently roasts your habits (*kalaai* is Tamil for teasing), gentle or spicy
 
@@ -9,7 +11,7 @@ Every deck is different. Claude first works out what *you* used it for (building
 
 **Guide and live demo:** https://hariharanvicky.github.io/vibe-wrapped/
 
-*Vibe Wrapped is an independent project. It is not affiliated with, sponsored or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic and are used here only to say what the plugin works with.*
+*Vibe Wrapped is an independent project. It is not affiliated with, sponsored or endorsed by Anthropic or Spotify. "Claude" and "Claude Code" are trademarks of Anthropic and are used here only to say what the plugin works with.*
 
 ## Install
 
